@@ -116,8 +116,8 @@ export default function SolutionsPage() {
               Built for <span className={s.grad}>real life.</span>
             </h2>
             <p className={`${s.lede} mt-5`}>
-              Products for how people eat, pay and gather, each preparing for launch or under
-              active development.
+              Products for how people eat, pay and gather. Some are already live, the rest are
+              preparing for launch or under active development.
             </p>
           </Reveal>
 
