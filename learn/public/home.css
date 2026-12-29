@@ -112,8 +112,8 @@
 [data-page=home] .daily .ask h2 { margin: 12px 0; font-size: 17px; line-height: 1.35; }
 [data-page=home] .daily { max-width: 720px; margin: 28px var(--edge) 0; padding: 18px 16px; border-radius: 14px; border: 2px solid #ddd0f0; }
 .card .bar { margin-top: 8px; }
-.card-html .bar { max-width: 240px; background: #ffffff2e; }
-.card-html .bar i { background: #fff; }
+.card-software-development .bar { max-width: 240px; background: #ffffff2e; }
+.card-software-development .bar i { background: #fff; }
 
 .catalog { padding: 48px var(--edge) 56px; }
 .catalog-head { display: grid; gap: 14px; margin-bottom: 20px; }
@@ -136,19 +136,27 @@
 .card .go { color: var(--violet); }
 
 /* HTML is ready, so it gets the big card */
-.card-html { grid-column: 1 / -1; }
-.card-html a { position: relative; overflow: hidden; border-radius: 14px; background: var(--ink); }
-.card-html .card-photo { border-radius: 0; aspect-ratio: 16 / 9; }
-.card-html .card-text { padding: 16px; }
-.card-html h3 { color: #fff; font-size: 24px; }
-.card-html p { color: #cdc6dc; font-size: 15px; }
-.card-html .card-foot { align-items: center; margin-top: 12px; color: #cdc6dc; }
-.card-html .go { padding: 7px 16px; border-radius: 99px; background: #fff; color: #3b1173; }
+.card-software-development { grid-column: 1 / -1; }
+.card-software-development a { position: relative; overflow: hidden; border-radius: 14px; background: var(--ink); }
+.card-software-development .card-photo { border-radius: 0; aspect-ratio: 16 / 9; }
+.card-software-development .card-text { padding: 16px; }
+.card-software-development h3 { color: #fff; font-size: 24px; }
+.card-software-development p { color: #cdc6dc; font-size: 15px; }
+.card-software-development .card-foot { align-items: center; margin-top: 12px; color: #cdc6dc; }
+.card-software-development .go { padding: 7px 16px; border-radius: 99px; background: #fff; color: #3b1173; }
+
+/* On a phone the cards stand in pairs, so the last one takes the whole row */
+@media (max-width: 699px) {
+  .card-cybersecurity { grid-column: 1 / -1; }
+  .card-cybersecurity .card-photo { aspect-ratio: 16 / 8; }
+}
 
 /* The detail on each photo */
 .detail { position: absolute; left: 8px; bottom: 8px; display: flex; font-size: 12px; font-weight: 650; }
 .detail > * { background: #fff; border-radius: 8px; padding: 6px 8px; box-shadow: 0 6px 16px #0004; }
 .detail code { font: 600 12.5px var(--mono); color: #3b1173; }
+.kinds { display: flex; gap: 10px; color: #3b1173; }
+.kinds i { font-style: normal; }
 .swatches { display: flex; gap: 5px; }
 .swatches i { width: 14px; height: 14px; border-radius: 50%; background: var(--violet); }
 .swatches i:nth-child(2) { background: #f02bf0; } .swatches i:nth-child(3) { background: #ffb020; } .swatches i:nth-child(4) { background: #10a37f; }
@@ -201,17 +209,21 @@
 
 /* ---------- 8. Larger screens ---------- */
 @media (min-width: 700px) {
-  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 20px; }
+  /* The first course fills a row, then three coding courses, then four others */
+  .cards { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 26px 20px; }
+  .card { grid-column: span 3; }
+  .card[data-group=code] { grid-column: span 4; }
+  .card.card-software-development { grid-column: 1 / -1; }
   .card h3 { font-size: 18px; }
   .card-photo { aspect-ratio: 16 / 10; }
   .carry-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 
   /* The open course spreads out: words on the left, photo on the right */
-  .card-html a { display: grid; grid-template-columns: 1fr 1fr; }
-  .card-html .card-photo { order: 2; aspect-ratio: auto; min-height: 210px; }
-  .card-html .card-photo img { position: absolute; inset: 0; }
-  .card-html .card-text { display: flex; flex-direction: column; justify-content: center; padding: 28px; }
-  .card-html h3 { font-size: 30px; }
+  .card-software-development a { display: grid; grid-template-columns: 1fr 1fr; }
+  .card-software-development .card-photo { order: 2; aspect-ratio: auto; min-height: 210px; }
+  .card-software-development .card-photo img { position: absolute; inset: 0; }
+  .card-software-development .card-text { display: flex; flex-direction: column; justify-content: center; padding: 28px; }
+  .card-software-development h3 { font-size: 30px; }
 }
 
 @media (min-width: 960px) {
@@ -229,11 +241,11 @@
 
   /* The skills move slowly down a dashed line, just inside the panel's edge */
   .track { display: block; position: absolute; z-index: 2; left: calc(var(--curve) + var(--h) * .055); top: calc(var(--h) * -1.145); width: calc(var(--h) * 3.29); aspect-ratio: 1; border: 1.5px dashed #7b24e347; border-radius: 50%; }
-  .skill { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #14121c; box-shadow: 0 0 0 3px #fff, 0 14px 30px -10px #4c1d958c; offset-path: circle(50%); offset-rotate: 0deg; animation: travel 49s linear infinite; }
+  .skill { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #14121c; box-shadow: 0 0 0 3px #fff, 0 14px 30px -10px #4c1d958c; offset-path: circle(50%); offset-rotate: 0deg; animation: travel 56s linear infinite; }
   .skill:nth-child(odd) { background: linear-gradient(135deg, #8b2be2, #c026d3); }
   .skill svg { width: 22px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .skill:nth-child(2) { animation-delay: -7s; } .skill:nth-child(3) { animation-delay: -14s; } .skill:nth-child(4) { animation-delay: -21s; }
-  .skill:nth-child(5) { animation-delay: -28s; } .skill:nth-child(6) { animation-delay: -35s; } .skill:nth-child(7) { animation-delay: -42s; }
+  .skill:nth-child(5) { animation-delay: -28s; } .skill:nth-child(6) { animation-delay: -35s; } .skill:nth-child(7) { animation-delay: -42s; } .skill:nth-child(8) { animation-delay: -49s; }
   @keyframes travel { from { offset-distance: 56%; } to { offset-distance: 44%; } }
 
   .hero-copy { position: absolute; left: calc(var(--curve) + var(--h) * .17); right: 32px; top: 50%; max-width: 560px; padding: 0; translate: 0 -50%; }

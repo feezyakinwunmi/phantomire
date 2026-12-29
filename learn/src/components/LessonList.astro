@@ -5,14 +5,15 @@
  *
  * here   the id of the page the student is on
  */
-import { sessionsOf } from "../data/outline.js";
+import { sessionsOf, neededFor } from "../data/outline.js";
 
 const { course, here } = Astro.props;
 const sessions = await sessionsOf(course);
+const needs = await neededFor(course);
 const now = sessions.find((session) => session.steps.some((step) => step.id === here));
 ---
 
-<details class="side" open>
+<details class="side" open data-needs={needs && JSON.stringify(needs)}>
   <summary>{course.name}: session {now.number} of {sessions.length}</summary>
   <div class="side-list">
     {

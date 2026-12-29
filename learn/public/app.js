@@ -486,6 +486,17 @@
       return say("Create a free account or log in to open this lesson.", button("Create free account", `${ROOT}join.html`), Object.assign(button("Log in", `${ROOT}join.html#login`), { className: "btn second" }));
     }
 
+    // Some courses need another one first. A student who has already begun keeps their place.
+    const needs = JSON.parse(find(".side", lesson).dataset.needs ?? "null");
+    const missing = needs?.steps.find((step) => !me.passed.includes(step));
+    if (missing && !links.some((link) => me.passed.includes(link.dataset.id))) {
+      const begun = needs.steps.some((step) => me.passed.includes(step));
+      return say(
+        `First, let's see what this is for. ${needs.name} explains it like a story, and its first two sessions take less than an hour. Then this course opens.`,
+        button(begun ? `Continue ${needs.name}` : `Start ${needs.name}`, `${ROOT}${missing}.html`),
+      );
+    }
+
     // A session is open when the test before it was passed. Students who got further
     // before the tests existed keep everything they had already opened.
     const passed = links.filter((link) => me.passed.includes(link.dataset.id));

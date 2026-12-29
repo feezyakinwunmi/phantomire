@@ -27,6 +27,9 @@ export async function getStaticPaths() {
 const { course, session, after } = Astro.props;
 const id = `${course.id}/test-${session.number}`;
 
+/** Other courses that open when this test is passed. */
+const opens = courses.filter((item) => item.needs?.course === course.id && item.needs.session === session.number).map((item) => item.name);
+
 /** Every question in this session, with the lesson that answers it. */
 const pool = session.lessons.flatMap((lesson) =>
   lesson.data.quiz.map((question) => ({ ...question, lesson: lesson.id, title: lesson.data.title })));
@@ -53,6 +56,7 @@ const share = `https://wa.me/?text=${encodeURIComponent(`I just finished ${cours
         <div class="turn" data-turn hidden>
           <p data-streak-says hidden></p>
           <h2>{after ? `Session ${after.number} is open` : `You've finished ${course.name}`}</h2>
+          {opens.length > 0 && <p><b>{new Intl.ListFormat("en").format(opens)} are open for you too.</b> Finish this course first if you can. It will make them easier.</p>}
           <p>{after ? after.name : "You started from zero and got to the end. That deserves to be shared."}</p>
           {after ? (
             <a class="btn" href={`../${after.steps[0].id}.html`}>Start: {after.steps[0].title}</a>

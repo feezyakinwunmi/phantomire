@@ -23,6 +23,7 @@ const outline = await getOutline();
 
 /** The small icons in the hero, one for each course, in the same order. */
 const icons = [
+  "M7 3h10v18H7zM10.500 18h3M10 7l-1.500 2L10 11M14 7l1.500 2L14 11",                                // Software development
   "m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14",                                                   // HTML
   "M12 3c3.5 4 6 7 6 10.500a6 6 0 0 1-12 0C6 10 8.500 7 12 3ZM9 14a3 3 0 0 0 3 3",              // CSS
   "M9 4c-3 0-3 2-3 4s0 4-3 4c3 0 3 2 3 4s0 4 3 4M15 4c3 0 3 2 3 4s0 4 3 4c-3 0-3 2-3 4s0 4-3 4", // JavaScript
@@ -65,7 +66,7 @@ const questions = [
       <div class="figure"><img src="img/figure.webp" alt="A young woman in a virtual reality headset reaching forward" width="900" height="780" fetchpriority="high" /></div>
     </div>
 
-    <!-- The white curved panel, with the seven skills travelling along its edge -->
+    <!-- The white curved panel, with the skills travelling along its edge -->
     <span class="panel" aria-hidden="true"></span>
     <div class="track" aria-hidden="true">
       {icons.map((icon) => (

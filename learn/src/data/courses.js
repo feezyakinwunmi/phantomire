@@ -9,6 +9,11 @@
  * photo   describes the picture for people who cannot see it
  *
  * levels  the names of the sessions, in order
+ *
+ * needs   (optional) what must be finished before this course opens. HTML, CSS and
+ *         JavaScript need the first two sessions of Software development, so that
+ *         students know what the languages are for. Remove the line to open a course
+ *         to everyone. Students who have already started a course keep it.
  */
 export const groups = [
   { id: "all", name: "All courses" },
@@ -19,11 +24,22 @@ export const groups = [
 
 export const courses = [
   {
+    id: "software-development",
+    name: "Software development",
+    line: "Start here. What websites, apps and games really are, who builds them, and which language does what.",
+    group: "code",
+    level: "No experience needed",
+    photo: "A team laughing around a table with their laptops",
+    levels: ["What software is", "What people build", "The languages", "Stacks and tools", "Your own road"],
+    open: true,
+  },
+  {
     id: "html",
     name: "HTML",
     line: "Go from a blank screen to a page for a real business.",
     group: "code",
-    level: "No experience needed",
+    level: "After Software development",
+    needs: { course: "software-development", session: 2 },
     photo: "A student writing code on a laptop beside programming books",
     levels: ["Foundations", "Structure", "Forms", "Media and access", "Going professional"],
     open: true,
@@ -34,6 +50,7 @@ export const courses = [
     line: "Give your pages colour, layout and style.",
     group: "code",
     level: "After HTML",
+    needs: { course: "software-development", session: 2 },
     photo: "Colour swatches and design prints on a desk",
     levels: ["First styles", "Boxes and space", "Layout", "Every screen", "Finishing"],
     open: true,
@@ -45,6 +62,7 @@ export const courses = [
     group: "code",
     level: "After CSS",
     photo: "Hands typing on a laptop",
+    needs: { course: "software-development", session: 2 },
     levels: ["Thinking in code", "Making decisions", "Working with lists", "The page", "Real projects"],
     open: true,
   },

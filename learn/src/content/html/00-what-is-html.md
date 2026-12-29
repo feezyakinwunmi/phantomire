@@ -29,6 +29,8 @@ One day her son Bola said, "Mummy, you need a website."
 
 If you've ever thought the same, this course is for you.
 
+(Have you come from **Software development**? Then you know how this ends: the page works, and Alhaji gets his fish. This is the story of how Bola learnt to build it, from his very first line.)
+
 ## So what's a website, really?
 
 Think of the paper menu on the wall of a restaurant. It says the name of the place, what they sell, and how much. If you want to read it, you have to go there and stand in front of it.

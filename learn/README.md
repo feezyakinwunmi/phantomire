@@ -39,9 +39,11 @@ In a lesson, a code block marked `live` becomes an editor with a live result. On
 - A **day counts for the streak** when they finish a lesson, pass a test or answer Today's question.
 - Tests are saved as `course/test-1` and Today's question as `daily/2027-01-14`, in the same `learn_progress` table.
 
+- HTML, CSS and JavaScript open after the first two sessions of Software development. That is the `needs` line in `src/data/courses.js`. Remove it to open them to everybody. Students who had already started keep their place.
+
 ## How to write a lesson
 
-Write for someone who has never heard of the subject. Cybersecurity is the example to follow.
+Write for someone who has never heard of the subject. Software development, HTML and Cybersecurity are the examples to follow. The first two share one story: Bola, his mother's food shop, and Amaka the developer.
 
 - Begin with a person and something that happens to them. Explain after.
 - Say what a new word means the first time, and compare it with something from daily life.

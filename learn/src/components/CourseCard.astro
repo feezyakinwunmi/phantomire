@@ -13,6 +13,7 @@ const link = course.open ? `${course.first}.html` : `join.html#${course.id}`;
       <img src={`img/${course.id}.webp`} alt={course.photo} width="760" height="507" loading="lazy" />
 
       <div class="detail" aria-hidden="true">
+        {course.id === "software-development" && <span class="kinds"><i>Web</i><i>Mobile</i><i>Games</i></span>}
         {course.id === "html" && <code>&lt;h1&gt;Hello, world&lt;/h1&gt;</code>}
         {course.id === "css" && <span class="swatches"><i></i><i></i><i></i><i></i></span>}
         {course.id === "javascript" && <span class="switch"><i></i></span>}

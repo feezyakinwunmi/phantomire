@@ -36,6 +36,18 @@ export async function sessionsOf(course) {
 }
 
 /**
+ * What a student must finish before a course opens, or nothing.
+ * Gives the name of the other course and the ids of its steps, in order.
+ */
+export async function neededFor(course) {
+  if (!course.needs) return undefined;
+
+  const other = courses.find((item) => item.id === course.needs.course);
+  const sessions = (await sessionsOf(other)).filter((session) => session.number <= course.needs.session);
+  return { name: other.name, steps: sessions.flatMap((session) => session.steps.map((step) => step.id)) };
+}
+
+/**
  * Every open course with its steps in order:
  *   { html: { name: "HTML", lessons: [["html/00-what-is-html", "What is HTML?"], ...] }, ... }
  *
