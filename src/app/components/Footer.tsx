@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LEARN } from "../lib/site";
 import {
   Facebook,
   Instagram,
@@ -34,7 +35,7 @@ const COLUMNS = [
   {
     title: "Academy",
     links: [
-      { href: "/courses", label: "Courses" },
+      { href: LEARN, label: "Courses" },
       { href: "/register", label: "Register" },
       { href: "/faq", label: "FAQ" },
     ],

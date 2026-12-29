@@ -9,7 +9,7 @@ export const HANDLE = "@phantomire01";
 export const INSTAGRAM = "https://www.instagram.com/phantomire01";
 export const YOUTUBE = "https://www.youtube.com/@phantomire01";
 export const MAIN_SITE = "https://phantomiretechnologies.com";
-export const LIVE_CLASSES = "https://phantomiretechnologies.com/courses";
+export const LIVE_CLASSES = "https://www.phantomiretechnologies.com/register";
 
 /**
  * STUDENT ACCOUNTS (Supabase)

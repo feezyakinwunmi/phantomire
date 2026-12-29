@@ -24,3 +24,6 @@ export const START_PROJECT = whatsapp(
 export const COMMUNITY_URL = whatsapp(
   "Hi Phantomire! I'd like to join the community and be notified when registration for the next batch opens.",
 );
+
+/** Phantomire Learn, the free learning app. "Courses" opens it everywhere on the site. */
+export const LEARN = "https://learn.phantomiretechnologies.com";

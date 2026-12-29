@@ -21,7 +21,8 @@
   position: relative;
   overflow: hidden;
   display: grid;
-  padding: 32px var(--edge) 0;
+  align-content: center;
+  padding: 36px var(--edge) 64px;
   background: var(--violet);
   color: #fff;
 }
@@ -31,17 +32,36 @@
 .hero .line:nth-child(2) > span { animation-delay: .12s; }
 @keyframes lift { from { transform: translateY(110%); } }
 
-.hero-copy { position: relative; z-index: 3; }
+.hero-copy { position: relative; z-index: 3; max-width: 560px; }
 .hero-copy p { max-width: 40ch; margin: 14px 0 20px; font-size: 16px; line-height: 1.55; }
 
-.hero-art { position: relative; z-index: 2; width: min(100%, 290px); margin: 22px auto 0; }
+/* Slow clouds of colour, under the field of symbols */
+.glow, .field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.glow i { position: absolute; width: 58vmax; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #a21bd0b3, transparent); animation: drift 15s ease-in-out infinite alternate; }
+.glow i:nth-child(1) { right: -14vmax; top: -20vmax; }
+.glow i:nth-child(2) { left: -26vmax; bottom: -34vmax; background: radial-gradient(closest-side, #5b2be0b3, transparent); animation-duration: 19s; animation-delay: -6s; }
+.glow i:nth-child(3) { left: 32%; top: 38%; width: 40vmax; background: radial-gradient(closest-side, #1b0a33cc, transparent); animation-duration: 23s; animation-delay: -11s; }
+@keyframes drift { from { transform: translate(-7vmax, -4vmax) scale(.9); } to { transform: translate(8vmax, 6vmax) scale(1.15); } }
 
-/* A dark disc behind her keeps her hair natural (the photo is slightly see-through there) */
-.hero-art::before { content: ""; position: absolute; left: 50%; bottom: -24%; width: 100%; aspect-ratio: 1; border-radius: 50%; background: #1b0a33; box-shadow: 0 0 0 6px #c31bd6; transform: translateX(-50%); animation: grow 1s var(--ease) both; }
-@keyframes grow { from { transform: translateX(-50%) scale(.6); } }
+/* The box is as big as the circle. She is wider, so her hand reaches out of it. */
+.hero-art { position: relative; z-index: 2; width: min(70vw, 300px); aspect-ratio: 1; margin: 48px auto 0; translate: 5% 0; }
 
-.figure { position: relative; display: block; width: 100%; height: auto; margin-bottom: -7%; animation: enter 1s .1s var(--ease) both; }
-@keyframes enter { from { transform: translateY(70px); opacity: 0; } }
+/* The dark disc also keeps her hair natural (the photo is slightly see-through there) */
+.disc { position: absolute; inset: 0; border-radius: 50%; background: #1b0a33; box-shadow: 0 0 0 5px #c31bd6, 0 0 70px #c31bd673; animation: grow 1s var(--ease) both; }
+@keyframes grow { from { transform: scale(.6); } }
+
+/* Two small planets going round the circle */
+.orbit { position: absolute; inset: -9%; border: 1.5px dashed #ffffff4d; border-radius: 50%; animation: turn 26s linear infinite; }
+.orbit i { position: absolute; left: 50%; top: -7px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 16px #fff; }
+.orbit i:last-child { top: auto; bottom: -5px; width: 9px; height: 9px; background: #f07bff; box-shadow: 0 0 14px #f07bff; }
+@keyframes turn { to { transform: rotate(1turn); } }
+
+.figure { position: absolute; left: -19.5%; top: -.4%; width: 114.8%; max-width: none; height: auto; animation: enter 1s .1s var(--ease) both; }
+@keyframes enter { from { transform: translateY(50px); opacity: 0; } }
+
+/* Her fingertips, where the ripples start */
+.hand { position: absolute; left: -11%; top: 31%; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 5px #f07bff; animation: touch 3.4s .9s ease-out infinite both; }
+@keyframes touch { 0% { transform: scale(0); opacity: 0; } 8% { transform: scale(1.3); opacity: 1; } 45%, 100% { transform: scale(.3); opacity: 0; } }
 
 .float {
   position: absolute;
@@ -63,9 +83,9 @@
 .float code { font: 600 13px var(--mono); color: #6b6480; }
 .float code b { color: var(--violet); }
 .f-code { display: none; left: 4%; top: 6%; } /* larger screens only */
-.f-play { left: -4%; top: 9%; animation-delay: -2s; }
-.f-data { left: 2%; bottom: 14%; animation-delay: -4s; }
-.f-safe { right: -5%; bottom: 30%; animation-delay: -1s; }
+.f-play { left: -14%; top: 4%; animation-delay: -2s; }
+.f-data { left: -12%; bottom: 8%; animation-delay: -4s; }
+.f-safe { right: -11%; bottom: 24%; animation-delay: -1s; }
 @keyframes bob { from { transform: translateY(-5px); } to { transform: translateY(7px); } }
 
 /* ---------- 3. Small details, used in the hero and on the cards ---------- */
@@ -199,14 +219,13 @@
 }
 
 @media (min-width: 960px) {
-  .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 32px; padding-top: 28px; }
-  .hero-copy { align-self: center; padding: 28px 0 56px; }
+  .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 48px; min-height: clamp(620px, 88vh, 760px); padding-block: 72px; }
   .hero-copy p { font-size: 17px; }
-  .hero-art { width: 400px; margin: 24px 20px 0 auto; }
-  .f-code { display: flex; left: 28%; top: -4%; }
-  .f-play { left: auto; right: -8%; top: 30%; }
-  .f-safe { right: -6%; bottom: 14%; }
-  .f-data { left: -6%; bottom: 26%; }
+  .hero-art { width: clamp(380px, 32vw, 440px); margin: 0 0 0 auto; translate: 0 0; }
+  .f-code { display: flex; left: 34%; top: -5%; }
+  .f-play { left: auto; right: -11%; top: 24%; }
+  .f-safe { right: -9%; bottom: 17%; }
+  .f-data { left: -13%; bottom: 14%; }
 
   .catalog, .tryout, .faq { padding-block: 60px; }
   .catalog-head { grid-template-columns: 1fr auto; align-items: center; }

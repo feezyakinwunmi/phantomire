@@ -39,6 +39,10 @@ const questions = [
 >
   <!-- ============ HERO ============ -->
   <section class="hero" data-parallax>
+    <!-- The moving background. public/hero.js draws it. -->
+    <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <canvas class="field" data-field aria-hidden="true"></canvas>
+
     <div class="hero-copy">
       <h1>
         <span class="line"><span>You’ve saved enough tutorials.</span></span>
@@ -51,7 +55,10 @@ const questions = [
       </div>
     </div>
     <div class="hero-art">
+      <span class="orbit" aria-hidden="true"><i></i><i></i></span>
+      <span class="disc" aria-hidden="true"></span>
       <img class="figure" src="img/figure.webp" alt="A young woman in a virtual reality headset reaching forward" width="900" height="780" fetchpriority="high">
+      <span class="hand" data-hand aria-hidden="true"></span>
       <div class="float f-code" data-depth="26"><code>&lt;button&gt;<b>Buy now</b>&lt;/button&gt;</code>
       </div>
       <div class="float f-play" data-depth="-20"><span class="player"><b></b><i></i></span>My first video

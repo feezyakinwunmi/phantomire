@@ -9,7 +9,6 @@ import {
   BrainCircuit,
   ChevronDown,
   Code2,
-  GraduationCap,
   Layers3,
   Menu,
   MessageCircle,
@@ -20,8 +19,7 @@ import {
 } from "lucide-react";
 import { useCountdown } from "./event/Countdown";
 import { LAUNCH } from "../lib/launch";
-import { COURSES } from "../lib/courses";
-import { START_PROJECT } from "../lib/site";
+import { LEARN, START_PROJECT } from "../lib/site";
 import h from "./header.module.css";
 
 type Sub = { href: string; label: string; text: string; icon: LucideIcon };
@@ -35,24 +33,14 @@ const SERVICES: Sub[] = [
   { href: "/services#analytics", label: "Data analytics", text: "Dashboards and decisions", icon: BarChart3 },
 ];
 
-const FEATURED_COURSES: Sub[] = COURSES.slice(0, 6).map((c) => ({
-  href: "/courses#catalog",
-  label: c.title,
-  text: `${c.duration} · ${c.level}`,
-  icon: c.icon,
-}));
-
-/** Phantomire Learn, the free learning app. */
-const LEARN = "https://learn.phantomiretechnologies.com";
-
-type NavItem = { href: string; label: string; menu?: "services" | "courses"; live?: boolean };
+type NavItem = { href: string; label: string; menu?: "services"; live?: boolean };
 
 /** The logo takes you home, so there is no "Home" link. */
 const NAV: NavItem[] = [
   { href: "/about", label: "About" },
   { href: "/solutions", label: "Solutions" },
   { href: "/services", label: "Services", menu: "services" },
-  { href: "/courses", label: "Courses", menu: "courses" },
+  { href: LEARN, label: "Courses" },
   { href: "/events", label: "Events", live: true },
   { href: "/ambassadors", label: "Ambassadors" },
   { href: "/contact", label: "Contact" },
@@ -172,7 +160,6 @@ export default function Header() {
               }
 
               const open = menu === item.menu;
-              const items = item.menu === "services" ? SERVICES : FEATURED_COURSES;
               return (
                 <div key={item.href} className={h.item} onMouseEnter={() => openMenu(item.menu)} onMouseLeave={closeMenuSoon}>
                   <button
@@ -191,7 +178,7 @@ export default function Header() {
                   {open && (
                     <div className={h.panel} role="menu">
                       <div className={h.panelGrid}>
-                        {items.map((s) => (
+                        {SERVICES.map((s) => (
                           <Link key={s.label} href={s.href} className={h.panelLink} role="menuitem" onClick={closeAll}>
                             <span className={h.panelIcon} aria-hidden>
                               <s.icon size={18} />
@@ -203,30 +190,12 @@ export default function Header() {
                           </Link>
                         ))}
                       </div>
-                      {item.menu === "courses" && (
-                        <a href={LEARN} className={`${h.panelLink} ${h.panelLearn}`} role="menuitem">
-                          <span className={h.panelIcon} aria-hidden>
-                            <GraduationCap size={18} />
-                          </span>
-                          <span>
-                            <span className={h.panelName}>Learn free online</span>
-                            <span className={h.panelText}>7 courses you can do on your phone, at your own pace</span>
-                          </span>
-                          <ArrowRight size={16} className={h.panelLearnGo} aria-hidden />
-                        </a>
-                      )}
                       <div className={h.panelFoot}>
-                        {item.menu === "services" ? (
-                          <p>
-                            <b>Not sure what you need?</b>Tell us the problem, we&rsquo;ll suggest the mix.
-                          </p>
-                        ) : (
-                          <p>
-                            <b>Next batch coming soon</b>All {COURSES.length} courses, with full details.
-                          </p>
-                        )}
+                        <p>
+                          <b>Not sure what you need?</b>Tell us the problem, we&rsquo;ll suggest the mix.
+                        </p>
                         <Link href={item.href} className={h.panelGo} onClick={closeAll}>
-                          {item.menu === "services" ? "All services" : "All courses"} <ArrowRight size={15} />
+                          All services <ArrowRight size={15} />
                         </Link>
                       </div>
                     </div>
@@ -272,7 +241,6 @@ export default function Header() {
                 );
               }
               const open = mobileSub === item.menu;
-              const items = item.menu === "services" ? SERVICES : FEATURED_COURSES;
               return (
                 <div key={item.href}>
                   <button
@@ -287,18 +255,13 @@ export default function Header() {
                   <div className={`${h.mSub} ${open ? h.mSubOpen : ""}`}>
                     <div className={h.mSubInner}>
                       <div className={h.mSubList}>
-                        {item.menu === "courses" && (
-                          <a href={LEARN} className={`${h.mSubLink} ${h.mSubLearn}`} tabIndex={open ? 0 : -1}>
-                            <GraduationCap size={16} aria-hidden /> Learn free online
-                          </a>
-                        )}
-                        {items.map((s) => (
+                        {SERVICES.map((s) => (
                           <Link key={s.label} href={s.href} className={h.mSubLink} onClick={closeAll} tabIndex={open ? 0 : -1}>
                             <s.icon size={16} aria-hidden /> {s.label}
                           </Link>
                         ))}
                         <Link href={item.href} className={`${h.mSubLink} font-bold !text-[#7b24e3]`} onClick={closeAll} tabIndex={open ? 0 : -1}>
-                          {item.menu === "services" ? "All services" : `All ${COURSES.length} courses`} <ArrowRight size={15} aria-hidden />
+                          All services <ArrowRight size={15} aria-hidden />
                         </Link>
                       </div>
                     </div>

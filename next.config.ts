@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     if (LEARN_ON_SUBDOMAIN) {
       return [
+        // The old courses page. Learn has taken its place.
+        { source: "/courses", missing: [LEARN_HOST], destination: LEARN_URL, permanent: false },
         { source: "/learn", missing: [LEARN_HOST], destination: LEARN_URL, permanent: false },
         { source: "/learn/:page*", missing: [LEARN_HOST], destination: `${LEARN_URL}/:page*`, permanent: false },
       ];

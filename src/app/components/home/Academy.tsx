@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Clapperboard, Code2, GraduationCap, MessageCircle, PenTool, Server } from "lucide-react";
 import CountUp from "../site/CountUp";
 import Reveal from "../site/Reveal";
+import { LEARN } from "../../lib/site";
 import s from "../site/ui.module.css";
 
 const PROGRAMS = [
@@ -49,7 +50,7 @@ export default function Academy() {
             </div>
 
             <Reveal delay={150} className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link href="/courses" className={s.btn}>
+              <Link href={LEARN} className={s.btn}>
                 Explore courses <ArrowRight size={18} />
               </Link>
               <Link href="/register" className={s.btnGhost}>

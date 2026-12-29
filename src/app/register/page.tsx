@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BellRing, ChevronRight, MessageCircle, Users } from "lucide-react";
 import Reveal from "../components/site/Reveal";
-import { COMMUNITY_URL, whatsapp } from "../lib/site";
+import { COMMUNITY_URL, LEARN, whatsapp } from "../lib/site";
 import s from "../components/site/ui.module.css";
 import c from "../components/courses/courses.module.css";
 
@@ -66,7 +66,7 @@ export default function RegisterPage() {
               <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className={`${s.btn} !h-[54px] !px-7 !text-[15.5px]`}>
                 <Users size={18} /> Join the community
               </a>
-              <Link href="/courses" className={`${s.btnGhost} !h-[54px] !px-7`}>
+              <Link href={LEARN} className={`${s.btnGhost} !h-[54px] !px-7`}>
                 Explore the courses <ArrowRight size={17} />
               </Link>
             </Reveal>

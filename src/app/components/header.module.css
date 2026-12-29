@@ -172,12 +172,6 @@
 .panelName { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); }
 .panelText { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 
-/* Phantomire Learn, the free app: a full row of its own */
-.panelLearn { align-items: center; margin-top: 8px; background: #f1eafc; }
-.panelLearn .panelIcon { background: #fff; }
-.panelLearn:hover { background: #e8dcfa; }
-.panelLearnGo { margin-left: auto; color: var(--violet); }
-
 .panelFoot {
   display: flex;
   align-items: center;
@@ -273,7 +267,6 @@
 
 .mSubLink { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border-radius: 12px; font-size: 14.5px; font-weight: 500; color: #3d3a4a; }
 .mSubLink:hover { background: #f7f3fd; }
-.mSubLearn { font-weight: 700; color: var(--violet); background: #f1eafc; }
 .mSubLink svg { color: var(--violet); }
 
 .mActions { display: grid; gap: 8px; margin-top: 8px; padding: 12px 4px 4px; border-top: 1px solid rgba(20, 18, 28, 0.08); }
