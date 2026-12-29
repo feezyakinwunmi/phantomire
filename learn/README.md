@@ -43,7 +43,7 @@ In a lesson, a code block marked `live` becomes an editor with a live result. On
 
 ## How to write a lesson
 
-Write for someone who has never heard of the subject. Software development, HTML and Cybersecurity are the examples to follow. The first two share one story: Bola, his mother's food shop, and Amaka the developer.
+Write for someone who has never heard of the subject. Software development, HTML, CSS and Cybersecurity are the examples to follow. The first three share one story: Bola and his mother's food shop, Bimpe and her salon, and Amaka the developer.
 
 - Begin with a person and something that happens to them. Explain after.
 - Say what a new word means the first time, and compare it with something from daily life.

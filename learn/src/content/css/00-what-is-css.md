@@ -29,6 +29,8 @@ Which one would you enter?
 
 You haven't touched their work yet. You don't know who has the better hands. But your eyes already chose.
 
+(The one with the blinking bulb is Bimpe's. She has the best hands on that street, and for a long time she couldn't understand why people walked past her door.)
+
 **Websites are like that too.** People decide in a few seconds whether to stay or leave, before they've read one sentence.
 
 ## The painter
