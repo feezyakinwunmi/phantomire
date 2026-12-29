@@ -1,0 +1,148 @@
+---
+/**
+ * LESSON PAGE: makes one page for every Markdown file in src/content.
+ *
+ * The lesson stays closed until account.js confirms the student is
+ * logged in and has passed the lesson before it.
+ */
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { courses } from "../../data/courses.js";
+
+export async function getStaticPaths() {
+  const lessons = await getCollection("lessons");
+
+  return lessons.map((lesson) => {
+    const [course, slug] = lesson.id.split("/");
+    return { params: { course, lesson: slug }, props: { lesson, courseId: course } };
+  });
+}
+
+const { lesson, courseId } = Astro.props;
+const course = courses.find((item) => item.id === courseId);
+const { title, summary, minutes, challenge, quiz } = lesson.data;
+
+const all = (await getCollection("lessons"))
+  .filter((item) => item.id.startsWith(`${courseId}/`))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const place = all.findIndex((item) => item.id === lesson.id);
+const after = all[place + 1];
+
+const { Content } = await render(lesson);
+const link = (item) => `../${item.id}.html`;
+---
+
+<Base title={`${title} | ${course.name} | Phantomire Learn`} description={summary} root="../" page="lesson">
+  <div class="lesson" data-lesson={lesson.id}>
+    <!-- ===== Lesson list, grouped by level ===== -->
+    <details class="side" open>
+      <summary>{course.name}, lesson {place + 1} of {all.length}</summary>
+      <div class="side-list">
+        {
+          course.levels.map((name, i) => (
+            <>
+              <h2>{name}</h2>
+              <ol start={all.findIndex((item) => item.data.level === i + 1) + 1}>
+                {all.filter((item) => item.data.level === i + 1).map((item) => (
+                  <li>
+                    <a href={link(item)} data-id={item.id} aria-current={item.id === lesson.id ? "page" : undefined}>{item.data.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ))
+        }
+      </div>
+    </details>
+
+    <article class="read">
+      <h1>{title}</h1>
+      <p class="intro">{summary}</p>
+      <p class="time">About {minutes} minutes</p>
+
+      <!-- ===== Shown while the lesson is closed ===== -->
+      <div class="gate" data-gate>
+        <p>Checking your account...</p>
+        <noscript><p>Please turn on JavaScript to open the lessons.</p></noscript>
+      </div>
+
+      <!-- ===== The lesson itself ===== -->
+      <div class="body" data-body hidden>
+        <Content />
+
+        <section class="challenge" data-challenge={JSON.stringify(challenge.checks)}>
+          <h2>Challenge</h2>
+          <p>{challenge.task}</p>
+          {challenge.start && <pre><code class="language-live">{challenge.start}</code></pre>}
+
+          {challenge.table && (
+            <div class="facts">
+              <!-- In Data analysis the table looks like a spreadsheet, with letters and row numbers -->
+              <table class:list={[{ sheet: courseId === "data-analysis" }]}>
+                {courseId === "data-analysis" && (
+                  <tr class="letters"><td></td>{challenge.table[0].map((_, i) => <td>{String.fromCharCode(65 + i)}</td>)}</tr>
+                )}
+                {challenge.table.map((row, r) => (
+                  <tr>
+                    {courseId === "data-analysis" && <td class="number">{r + 1}</td>}
+                    {row.map((cell) => (r ? <td>{cell}</td> : <th scope="col">{cell}</th>))}
+                  </tr>
+                ))}
+              </table>
+              <button type="button" class="quiet" data-copy-table>Copy the table into a sheet</button>
+            </div>
+          )}
+
+          {challenge.fields && (
+            <div class="write">
+              {challenge.fields.map((field, i) => (
+                <div class="write-field">
+                  <label for={`write-${i + 1}`}>{field.label}</label>
+                  {field.options ? (
+                    <select id={`write-${i + 1}`}>
+                      <option value="">Choose</option>
+                      {field.options.map((option) => <option>{option}</option>)}
+                    </select>
+                  ) : (
+                    <>
+                      <textarea id={`write-${i + 1}`} rows={field.rows} placeholder={field.hint} maxlength="3000"></textarea>
+                      {field.rows > 1 && <span class="write-count" aria-hidden="true"></span>}
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <ul class="checks">{challenge.checks.map((item) => <li>{item.say}</li>)}</ul>
+          <p class="challenge-note" role="status"></p>
+          {challenge.fields && <button type="button" class="quiet" data-copy>Copy my answers</button>}
+        </section>
+
+        <form class="quiz" data-quiz>
+          <h2>Quiz</h2>
+          <p>Get all {quiz.length} right to open the next lesson.</p>
+          {
+            quiz.map((item, n) => (
+              <fieldset data-answer={item.answer}>
+                <legend>{item.q}</legend>
+                {item.options.map((option, i) => (
+                  <label><input type="radio" name={`q${n}`} value={i} required /> <span>{option}</span></label>
+                ))}
+                <p class="why" hidden>{item.why}</p>
+              </fieldset>
+            ))
+          }
+          <button class="btn" type="submit">Check my answers</button>
+          <p class="quiz-note" role="status"></p>
+        </form>
+
+        <div class="turn" data-turn hidden>
+          <p>{after ? "Lesson passed. The next one is open." : `You have finished ${course.name}. Show us what you built.`}</p>
+          {after ? <a class="btn" href={link(after)}>Next: {after.data.title}</a> : <a class="btn" href="../index.html#courses">Choose your next course</a>}
+        </div>
+      </div>
+    </article>
+  </div>
+</Base>

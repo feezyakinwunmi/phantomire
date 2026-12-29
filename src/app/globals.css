@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../../learn";
+@source not "../../public/learn";
 
 :root {
   --background: #ffffff;

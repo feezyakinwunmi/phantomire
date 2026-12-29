@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Phantomire Learn, made by scripts/build-learn.mjs
+/public/learn/
+/learn/node_modules/
+/learn/dist/
+/learn/.astro/

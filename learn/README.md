@@ -1,0 +1,61 @@
+# Phantomire Learn
+
+Free lessons at www.phantomiretechnologies.com/learn. The main site builds and publishes this folder: see `scripts/build-learn.mjs`. Built with Astro, so visitors download plain, light pages.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # work on it at http://localhost:4321
+npm run build    # make the finished site in /dist
+```
+
+## Where things are
+
+| I want to change | Open |
+|---|---|
+| A lesson | `src/content/<course>/<lesson>.md` |
+| The course list, or open a course | `src/data/courses.js` |
+| Phone, email, social links | `src/data/site.js` |
+| Colours and shared styles | `public/site.css` (the purple is `--violet`) |
+| Landing page styles | `public/home.css` |
+| Editor, challenge, quiz, locks | `public/app.js` |
+| Accounts and saved progress | `public/account.js` |
+| Home page | `src/pages/index.astro` |
+
+## Add a course
+
+1. Create a folder in `src/content` with the same name as its `id` in `courses.js`.
+2. Copy a lesson from `html` into it and change the words, `order` and quiz.
+3. Set `open: true` for that course.
+
+In a lesson, a code block marked `live` becomes an editor with a live result. One marked `html` is only for reading.
+
+## Challenges
+
+There are five kinds:
+
+- **Code** (HTML): `start` is the code to begin with, and each check looks for an element.
+- **Style** (CSS): the page is really drawn at different screen widths, then measured.
+- **Writing** (Content creation, YouTube, Cybersecurity): `fields` are boxes to write in, and each check reads the words. A field with `options` is a list to choose from.
+- **JavaScript**: the student's code runs in a sealed frame (`public/runner.js`), then each `run` line is asked about it.
+- **Numbers and formulas** (Data analysis): `table` shows the facts, `equals` checks a number and `formula` checks a spreadsheet formula.
+
+Every check has `say`, which is what the student reads. The full list of options is in `src/content.config.ts`.
+
+A student must finish the challenge and get the whole quiz right before the next lesson opens.
+
+## Accounts and database
+
+It uses the same Supabase project as the main site. The address and publishable key are in `src/data/site.js`. Never put the secret or service_role key there.
+
+1. `database/1-learn-setup.sql` adds the student tables and makes only the existing login an admin.
+2. `supabase/functions/sign-up/index.ts` is the `sign-up` function. "Verify JWT" must be off.
+
+Students are in the `learn_students` table, and lessons passed are in `learn_progress`.
+
+The lesson locks run in the browser. That is fine for free lessons, but paid lessons must be protected on the server.
+
+## Ambassador links
+
+`www.phantomiretechnologies.com/learn/join?ref=CODE` fills in the ambassador's code and saves it with the sign-up.

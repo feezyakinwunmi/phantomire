@@ -1,0 +1,174 @@
+---
+import Base from "../layouts/Base.astro";
+import { courses } from "../data/courses.js";
+import { getOutline } from "../data/outline.js";
+import { WHATSAPP } from "../data/site.js";
+
+/** Every course with its lessons, for progress and "Next". */
+const outline = await getOutline();
+
+/** ACCOUNT PAGE: create an account, log in, or see your own progress. */
+const help = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hello, I cannot log in to Phantomire Learn. My email is ")}`;
+---
+
+<Base
+  title="Create your free account | Phantomire Learn"
+  description="Create a free account to open the lessons and save your progress."
+  page="join"
+>
+  <section class="join" data-join>
+    <!-- ===== The student card. It fills in while they answer. ===== -->
+    <div class="join-side" data-side>
+      <div class="id-card" aria-hidden="true">
+        <img class="id-photo" src="img/html.webp" alt="" width="760" height="507" data-card-photo />
+        <div class="id-body">
+          <p class="id-name" data-card-name>Your name here</p>
+          <p data-card-school>Your school</p>
+          <p class="id-course">Learning <b data-card-course>HTML</b></p>
+        </div>
+        <p class="id-foot"><img src="img/logo.png" alt="" width="18" height="19" /> Phantomire Learn student</p>
+      </div>
+    </div>
+
+    <div class="join-main">
+      <!-- ===== Create an account, one small step at a time ===== -->
+      <form id="signup-form" novalidate>
+        <div class="steps">
+          <button type="button" class="back" data-back hidden>Back</button>
+          <ol aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+          <span data-step-count>1 of 4</span>
+        </div>
+
+        <fieldset data-step>
+          <legend tabindex="-1">What do you want to learn?</legend>
+          <div class="picks">
+            {courses.map((course, i) => (
+              <label class="pick">
+                <input type="radio" name="interested_in" value={course.id} data-name={course.name} data-first={outline[course.id]?.lessons[0][0]} checked={i === 0} />
+                <img src={`img/${course.id}.webp`} alt="" width="760" height="507" />
+                <span>{course.name}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset data-step hidden>
+          <legend tabindex="-1">Good choice. What should we call you?</legend>
+          <label for="full_name">Your full name</label>
+          <input id="full_name" name="full_name" required minlength="2" maxlength="80" autocomplete="name" data-wrong="We need a name for your card." />
+
+          <label for="campus">Your school, if you have one</label>
+          <input id="campus" name="campus" maxlength="80" />
+          <div class="chips">
+            {["LASU", "LASUED", "Augustine University", "UNILAG", "YABATECH", "Not in school"].map((name) => <button type="button" data-school={name}>{name}</button>)}
+          </div>
+        </fieldset>
+
+        <fieldset data-step hidden>
+          <legend tabindex="-1">Where can we reach you<span data-hey></span>?</legend>
+          <label for="whatsapp">WhatsApp number</label>
+          <input id="whatsapp" name="whatsapp" type="tel" required maxlength="20" placeholder="0803 000 0000" autocomplete="tel" data-wrong="That number looks short. Check it again?" />
+
+          <label for="email">Email, for logging in</label>
+          <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" data-wrong="That email doesn’t look right. Check it again?" />
+
+          <details data-code>
+            <summary>Did an ambassador send you?</summary>
+            <label for="ambassador_code">Their code</label>
+            <input id="ambassador_code" name="ambassador_code" maxlength="30" autocapitalize="characters" />
+          </details>
+        </fieldset>
+
+        <fieldset data-step hidden>
+          <legend tabindex="-1">Last one<span data-hey></span>. Choose a password</legend>
+          <label for="password">At least 8 characters</label>
+          <div class="secret">
+            <input id="password" name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" data-wrong="Make it 8 characters or more." />
+            <button type="button" data-peek aria-pressed="false">Show</button>
+          </div>
+
+          <label class="tick"><input id="agreed" name="agreed" type="checkbox" required data-wrong="Tick the first box so we can open your account." /> <span>Phantomire can keep these details and message me about lessons and classes. I can ask to be removed at any time.</span></label>
+          <label class="tick"><input id="wants_live_class" name="wants_live_class" type="checkbox" /> <span>Tell me about paid live classes too</span></label>
+        </fieldset>
+
+        <!-- Hidden from people. Only spam robots fill it in. -->
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <p class="form-note" role="alert"></p>
+        <button class="btn" type="submit" data-next>Next</button>
+      </form>
+
+      <!-- ===== Account made ===== -->
+      <div class="done" data-done hidden>
+        <h1 tabindex="-1">You’re in<span data-hey></span>.</h1>
+        <p data-done-line></p>
+        <a class="btn" href="index.html#courses" data-done-link>Open my first lesson</a>
+      </div>
+
+      <!-- ===== Log in ===== -->
+      <form id="login-form" novalidate hidden>
+        <h1>Welcome back</h1>
+        <label for="login_email">Email</label>
+        <input id="login_email" name="email" type="email" required autocomplete="email" data-wrong="Enter the email you signed up with." />
+
+        <label for="login_password">Password</label>
+        <input id="login_password" name="password" type="password" required autocomplete="current-password" data-wrong="Enter your password." />
+
+        <p class="form-note" role="alert"></p>
+        <button class="btn" type="submit">Log in</button>
+        <p class="help"><a href={help}>Forgot your password? Message us</a></p>
+      </form>
+
+      <p class="switch" data-switch></p>
+    </div>
+  </section>
+
+  <!-- ===== The student's profile, shown when they are logged in ===== -->
+  <section class="profile" data-profile={JSON.stringify(outline)} hidden>
+    <div class="profile-side">
+      <div class="id-card">
+        <b class="id-letters" data-my-letters aria-hidden="true"></b>
+        <div class="id-body">
+          <h1 class="id-name" data-my-name></h1>
+          <p data-my-school></p>
+          <p class="id-course" data-my-since></p>
+        </div>
+        <p class="id-foot"><img src="img/logo.png" alt="" width="18" height="19" /> Phantomire Learn student</p>
+      </div>
+
+      <a class="btn second" href="https://wa.me/" data-share>Share on WhatsApp</a>
+
+      <details class="settings">
+        <summary>Edit my details</summary>
+        <form id="details-form">
+          <label for="my_campus">School</label>
+          <input id="my_campus" name="campus" maxlength="80" />
+          <label class="tick"><input name="wants_live_class" type="checkbox" /> <span>Tell me about paid live classes</span></label>
+          <button class="btn" type="submit">Save</button>
+          <p class="form-note" role="status"></p>
+        </form>
+      </details>
+      <button type="button" class="quiet" data-logout>Log out</button>
+    </div>
+
+    <div class="profile-main">
+      <a class="next-up" href="index.html#courses" data-next-up>
+        <img src="img/html.webp" alt="" width="760" height="507" />
+        <span><small></small><b></b><i class="bar"><i></i></i></span>
+        <em>Continue</em>
+      </a>
+
+      <div class="numbers">
+        <p><b data-total></b> <span data-total-word></span></p>
+        <p><b data-streak></b> <span data-streak-word></span></p>
+        <p><b data-finished></b> <span data-finished-word></span></p>
+      </div>
+
+      <h2>This week</h2>
+      <ol class="week" data-week></ol>
+
+      <h2>My courses</h2>
+      <ul class="my-courses" data-my-courses></ul>
+    </div>
+  </section>
+</Base>

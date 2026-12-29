@@ -1,0 +1,118 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import CourseCard from "../components/CourseCard.astro";
+import { courses, groups } from "../data/courses.js";
+import { getOutline } from "../data/outline.js";
+import { LIVE_CLASSES } from "../data/site.js";
+
+/** Find the first lesson of each course. */
+const lessons = await getCollection("lessons");
+
+const list = courses.map((course) => ({
+  ...course,
+  count: lessons.filter((lesson) => lesson.id.startsWith(`${course.id}/`)).length,
+  first: lessons
+    .filter((lesson) => lesson.id.startsWith(`${course.id}/`))
+    .sort((a, b) => a.data.order - b.data.order)[0]?.id,
+}));
+
+/** Every course with its lessons, for "Continue studying". */
+const outline = await getOutline();
+
+/** Common questions. Edit the words here. */
+const questions = [
+  ["Is it really free?", "Yes. Every lesson on this site is free, with no card and no trial. Only the live classes with a teacher are paid."],
+  ["Why do I need an account?", "It saves your place, so you can stop on your phone and continue on a laptop. We also use your WhatsApp number to tell you about new courses and classes. You can ask us to stop at any time."],
+  ["What if I fail a quiz?", "Read the lesson again and try once more. There is no limit, but the next lesson stays closed until you pass."],
+  ["Do I need a laptop?", "No. You can read, practise and take the quizzes on your phone. A laptop helps when you start bigger projects."],
+  ["Will it finish my data?", "The lessons are mostly text, and the editor runs on the page. You use far less data than watching a video course."],
+  ["Can AI not do all this for me?", "AI can write a page for you. You still need to tell it what you want, spot its mistakes and fix them. That is what you learn here."],
+  ["Do I get a certificate?", "Not for the free lessons. You finish with a real project you can show people."],
+];
+---
+
+<Base
+  title="Phantomire Learn: free courses in coding, content, data and security"
+  description="Learn to code, create content, work with data and stay safe online. Free, practical lessons you can do on your phone."
+  page="home"
+>
+  <!-- ============ HERO ============ -->
+  <section class="hero" data-parallax>
+    <div class="hero-copy">
+      <h1>
+        <span class="line"><span>You’ve saved enough tutorials.</span></span>
+        <span class="line"><span>Now make something.</span></span>
+      </h1>
+      <p>Pick a skill, try it right on the page, then beat a small challenge to open the next lesson. It is free, and your phone is enough.</p>
+      <div class="actions">
+        <a class="btn white" href={`${list[0].first}.html`} data-resume>Start lesson one</a>
+        <a class="btn line-btn" href="#courses">See the courses</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img class="figure" src="img/figure.webp" alt="A young woman in a virtual reality headset reaching forward" width="900" height="780" fetchpriority="high">
+      <div class="float f-code" data-depth="26"><code>&lt;button&gt;<b>Buy now</b>&lt;/button&gt;</code>
+      </div>
+      <div class="float f-play" data-depth="-20"><span class="player"><b></b><i></i></span>My first video
+      </div>
+      <div class="float f-data" data-depth="34">Sales this week <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="float f-safe" data-depth="-30"><span class="lock"></span>Account protected
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTINUE STUDYING: app.js fills this in for students with progress ============ -->
+  <section class="carry" data-carry={JSON.stringify(outline)} hidden>
+    <h2>Continue studying</h2>
+    <ul class="carry-list"></ul>
+  </section>
+
+  <!-- ============ COURSES ============ -->
+  <section class="catalog" id="courses">
+    <div class="catalog-head">
+      <h2>Pick your skill</h2>
+      <div class="filters" role="group" aria-label="Filter courses">{groups.map((group, i) => <button type="button" data-filter={group.id} aria-pressed={i === 0 ? "true" : "false"}>{group.name}</button>)}
+      </div>
+    </div>
+    <ul class="cards">{list.map((course) => <CourseCard course={course} />)}
+    </ul>
+  </section>
+
+  <!-- ============ TRY IT NOW ============ -->
+  <section class="tryout">
+    <div class="tryout-copy">
+      <h2>Go on, touch it</h2>
+      <p>This is a real editor. Change the name to yours and watch the page follow. Every lesson has one.</p>
+      <a class="btn" href={`${list[0].first}.html`}>Try a full lesson</a>
+    </div>
+    <div class="stage" data-demo>
+      <div class="pane code">
+        <p class="pane-name">Your code</p>
+        <textarea id="demo-code" spellcheck="false" autocapitalize="off" aria-label="Example code. Change it and watch the page change."></textarea>
+      </div>
+      <div class="pane phone">
+        <iframe title="The page your code makes" sandbox="allow-scripts"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIVE CLASSES ============ -->
+  <section class="together">
+    <img src="img/students.webp" alt="A smiling group in Phantomire T-shirts in a classroom" width="1400" height="933" loading="lazy">
+    <div class="together-card">
+      <h2>Learn better with people?</h2>
+      <p>Join a live class. A teacher looks at your own work, answers your questions and takes you through a bigger project. This part is paid.</p>
+      <a class="btn" href={LIVE_CLASSES}>See live classes</a>
+    </div>
+  </section>
+
+  <!-- ============ QUESTIONS ============ -->
+  <section class="faq">
+    <h2>You might be wondering</h2>
+    <div>{questions.map(([q, a]) => <details><summary>{q}</summary>
+      <p>{a}</p></details>)}
+    </div>
+  </section>
+</Base>

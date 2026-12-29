@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="A plate of jollof rice with plantain and an egg">
+  <rect width="600" height="400" fill="#2b124c"/>
+  <ellipse cx="300" cy="222" rx="214" ry="142" fill="#160826"/>
+  <ellipse cx="300" cy="206" rx="210" ry="140" fill="#fff"/>
+  <ellipse cx="300" cy="206" rx="166" ry="106" fill="#efe7fa"/>
+  <path d="M170 215c0-62 58-92 122-88s104 44 96 92-60 74-118 72-100-26-100-76z" fill="#d9501e"/>
+  <g fill="#f07a35"><circle cx="230" cy="190" r="7"/><circle cx="262" cy="232" r="7"/><circle cx="300" cy="170" r="7"/><circle cx="214" cy="232" r="6"/><circle cx="330" cy="224" r="7"/><circle cx="284" cy="262" r="6"/></g>
+  <g fill="#3f9d3a"><circle cx="248" cy="164" r="6"/><circle cx="318" cy="250" r="6"/><circle cx="206" cy="208" r="5"/></g>
+  <g fill="#f2b42c" stroke="#a9660f" stroke-width="5"><ellipse cx="404" cy="172" rx="34" ry="19" transform="rotate(28 404 172)"/><ellipse cx="428" cy="208" rx="34" ry="19" transform="rotate(12 428 208)"/><ellipse cx="410" cy="244" rx="34" ry="19" transform="rotate(-14 410 244)"/></g>
+  <ellipse cx="338" cy="286" rx="36" ry="24" fill="#fff" stroke="#e2d6f2" stroke-width="3"/><circle cx="338" cy="285" r="13" fill="#f7b51d"/>
+</svg>

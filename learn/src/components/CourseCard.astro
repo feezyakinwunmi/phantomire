@@ -1,0 +1,40 @@
+---
+/**
+ * COURSE CARD: a photo, plus one small detail that shows the skill at work:
+ * a tag for HTML, swatches for CSS, a recording frame for content, and so on.
+ */
+const { course } = Astro.props;
+const link = course.open ? `${course.first}.html` : `join.html#${course.id}`;
+---
+
+<li class:list={["card", `card-${course.id}`]} data-group={course.group}>
+  <a href={link}>
+    <div class="card-photo">
+      <img src={`img/${course.id}.webp`} alt={course.photo} width="760" height="507" loading="lazy" />
+
+      <div class="detail" aria-hidden="true">
+        {course.id === "html" && <code>&lt;h1&gt;Hello, world&lt;/h1&gt;</code>}
+        {course.id === "css" && <span class="swatches"><i></i><i></i><i></i><i></i></span>}
+        {course.id === "javascript" && <span class="switch"><i></i></span>}
+        {course.id === "content-creation" && <span class="rec"><b></b>REC 00:24</span>}
+        {course.id === "youtube" && <span class="player"><b></b><i></i></span>}
+        {course.id === "data-analysis" && <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>}
+        {course.id === "cybersecurity" && <span class="pin"><i></i><i></i><i></i><i></i></span>}
+      </div>
+    </div>
+
+    <div class="card-text">
+      <h3>{course.name}</h3>
+      <p>{course.line}</p>
+      <p class="card-foot">
+        {
+          course.open ? (
+            <><b class="go">Start free</b> <span>{course.count} lessons</span></>
+          ) : (
+            <><b>Coming soon</b> <span class="notify">Notify me</span></>
+          )
+        }
+      </p>
+    </div>
+  </a>
+</li>

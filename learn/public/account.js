@@ -1,0 +1,123 @@
+/* =====================================================================
+   STUDENT ACCOUNTS
+   Sign up, log in, and remember which lessons have been passed.
+   It talks to Supabase with plain requests, so there is no big library
+   for students to download.
+   ===================================================================== */
+{
+  const { db: URL_, key: KEY } = document.body.dataset;
+  const SAVED = "learn-session";
+
+  const read = () => { try { return JSON.parse(localStorage.getItem(SAVED)); } catch { return null; } };
+  const save = (session) => { try { session ? localStorage.setItem(SAVED, JSON.stringify(session)) : localStorage.removeItem(SAVED); } catch { /* storage blocked */ } };
+
+  let session = read();
+
+  /** Send a request. Errors come back with words a student can understand. */
+  async function send(path, { method = "GET", body, token } = {}) {
+    if (!URL_) throw new Error("Accounts are not connected yet. Please come back soon.");
+
+    let answer;
+    try {
+      answer = await fetch(URL_ + path, {
+        method,
+        headers: { apikey: KEY, "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
+        body: body && JSON.stringify(body),
+      });
+    } catch {
+      throw new Error("No connection. Check your network and try again.");
+    }
+
+    const text = await answer.text();
+    const data = text ? JSON.parse(text) : null;
+
+    if (!answer.ok) {
+      const problem = new Error(data?.message || "Something went wrong. Please try again.");
+      problem.status = answer.status;
+      problem.code = data?.error_code || data?.code;
+      throw problem;
+    }
+    return data;
+  }
+
+  const keep = (data) => {
+    session = { access: data.access_token, refresh: data.refresh_token, until: Date.now() + data.expires_in * 1000, id: data.user.id };
+    save(session);
+  };
+
+  /** A valid pass for the database, renewed quietly when it is about to end. */
+  async function token() {
+    session = read() ?? session;
+    if (!session) return null;
+
+    if (session.until - Date.now() < 60_000) {
+      try {
+        keep(await send("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: session.refresh } }));
+      } catch (problem) {
+        if (problem.status) { session = null; save(null); return null; } // the login has ended
+        throw problem;
+      }
+    }
+    return session.access;
+  }
+
+  window.Account = {
+    /** Is a login remembered on this phone? */
+    saved: () => Boolean(session),
+
+    async logIn(email, password) {
+      try {
+        keep(await send("/auth/v1/token?grant_type=password", { method: "POST", body: { email: email.trim().toLowerCase(), password } }));
+      } catch (problem) {
+        if (problem.code === "invalid_credentials") throw new Error("That email and password do not match. Please try again.");
+        throw problem;
+      }
+    },
+
+    async signUp(details) {
+      await send("/functions/v1/sign-up", { method: "POST", body: details });
+      await this.logIn(details.email, details.password);
+    },
+
+    async logOut() {
+      const pass = session?.access;
+      session = null;
+      save(null);
+      try { Object.keys(localStorage).filter((name) => name.startsWith("learn-draft")).forEach((name) => localStorage.removeItem(name)); } catch { /* nothing saved */ }
+      if (pass) await send("/auth/v1/logout?scope=local", { method: "POST", token: pass }).catch(() => {});
+    },
+
+    /** The student and the lessons they have passed, or null if logged out. */
+    async me() {
+      const pass = await token();
+      if (!pass) return null;
+
+      const [students, progress] = await Promise.all([
+        send("/rest/v1/learn_students?select=full_name,campus,wants_live_class,created_at&id=eq." + session.id, { token: pass }),
+        send("/rest/v1/learn_progress?select=lesson_id,passed_at&order=passed_at&student_id=eq." + session.id, { token: pass }),
+      ]);
+      const student = students[0] ?? {};
+      return {
+        name: student.full_name ?? "Student",
+        campus: student.campus ?? "",
+        liveClass: Boolean(student.wants_live_class),
+        since: student.created_at,
+        passed: progress.map((row) => row.lesson_id),
+        days: progress.map((row) => row.passed_at),
+      };
+    },
+
+    async pass(lesson_id, attempts) {
+      try {
+        await send("/rest/v1/learn_progress", { method: "POST", token: await token(), body: { lesson_id, attempts } });
+      } catch (problem) {
+        if (problem.code !== "23505") throw problem; // 23505: already passed, which is fine
+      }
+    },
+
+    /** Change the student's own details: campus and wants_live_class. */
+    async update(details) {
+      await send("/rest/v1/learn_students?id=eq." + session.id, { method: "PATCH", token: await token(), body: details });
+    },
+  };
+}

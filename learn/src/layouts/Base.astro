@@ -1,0 +1,67 @@
+---
+/**
+ * BASE LAYOUT: the header, footer and page settings shared by every page.
+ *
+ * `root` is "" on top-level pages and "../" inside a course folder.
+ * It keeps links working wherever the site is hosted.
+ */
+import { WHATSAPP, EMAIL, INSTAGRAM, YOUTUBE, MAIN_SITE, LIVE_CLASSES, DB_URL, DB_KEY } from "../data/site.js";
+
+const { title, description, root = "", page = "" } = Astro.props;
+const address = new URL(Astro.url.pathname.replace(/(index)?\.html$|index$/, "").slice(1), Astro.site);
+---
+
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#3b1173" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={address} />
+    <link rel="icon" href={`${root}img/logo.png`} />
+    <link rel="stylesheet" href={`${root}site.css`} />
+    {page === "home" && <link rel="stylesheet" href="home.css" />}
+  </head>
+
+  <body data-page={page} data-db={DB_URL} data-key={DB_KEY} data-whatsapp={WHATSAPP}>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <a class="brand" href={`${root}index.html`}>
+        <img src={`${root}img/logo.png`} alt="" width="26" height="28" />
+        <span>Phantomire <b>Learn</b></span>
+      </a>
+      <nav aria-label="Main">
+        <a href={`${root}index.html#courses`}>Courses</a>
+        <!-- app.js changes this to the student's name after they log in -->
+        <a class="pill" href={`${root}join.html`} data-me>Join free</a>
+      </nav>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="foot">
+      <div class="foot-top">
+        <p class="foot-brand"><img src={`${root}img/logo.png`} alt="" width="22" height="24" /> <span>Phantomire <b>Learn</b></span></p>
+        <nav aria-label="Footer">
+          <a href={`${root}index.html#courses`}>Courses</a>
+          <a href={LIVE_CLASSES}>Live classes</a>
+          <a href={MAIN_SITE}>Phantomire Technologies</a>
+          <a href={INSTAGRAM}>Instagram</a>
+          <a href={YOUTUBE}>YouTube</a>
+        </nav>
+        <a class="pill" href={`https://wa.me/${WHATSAPP}`}>Chat on WhatsApp</a>
+      </div>
+      <p class="foot-end">Stuck on something? Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    </footer>
+
+    <script is:inline src={`${root}account.js`}></script>
+    {page === "lesson" && <script is:inline src={`${root}runner.js`}></script>}
+    <script is:inline src={`${root}app.js`}></script>
+  </body>
+</html>
