@@ -88,11 +88,23 @@
       }
     },
 
+    /** Add student details to a login that has none. */
+    async complete(details) {
+      await send("/functions/v1/sign-up", { method: "POST", token: await token(), body: { ...details, complete: true } });
+    },
+
+    /** Lessons opened on this phone, newest first. A course counts as started once a lesson is opened. */
+    opened() { try { return JSON.parse(localStorage.getItem("learn-opened")) ?? []; } catch { return []; } },
+    open(lesson) {
+      const course = lesson.split("/")[0];
+      try { localStorage.setItem("learn-opened", JSON.stringify([course, ...this.opened().filter((id) => id !== course)])); } catch { /* storage blocked */ }
+    },
+
     async logOut() {
       const pass = session?.access;
       session = null;
       save(null);
-      try { Object.keys(localStorage).filter((name) => name.startsWith("learn-draft")).forEach((name) => localStorage.removeItem(name)); } catch { /* nothing saved */ }
+      try { Object.keys(localStorage).filter((name) => name.startsWith("learn-draft") || name === "learn-opened").forEach((name) => localStorage.removeItem(name)); } catch { /* nothing saved */ }
       if (pass) await send("/auth/v1/logout?scope=local", { method: "POST", token: pass }).catch(() => {});
     },
 
@@ -102,13 +114,15 @@
       if (!pass) return null;
 
       const [students, progress] = await Promise.all([
-        send("/rest/v1/learn_students?select=full_name,campus,wants_live_class,created_at&id=eq." + session.id, { token: pass }),
+        send("/rest/v1/learn_students?select=full_name,campus,interested_in,wants_live_class,created_at&id=eq." + session.id, { token: pass }),
         send("/rest/v1/learn_progress?select=lesson_id,passed_at&order=passed_at&student_id=eq." + session.id, { token: pass }),
       ]);
       const student = students[0] ?? {};
       return {
+        known: Boolean(students[0]), // false for a login that has no student details, such as an admin
         name: student.full_name ?? "Student",
         campus: student.campus ?? "",
+        wanted: student.interested_in,
         liveClass: Boolean(student.wants_live_class),
         since: student.created_at,
         passed: progress.map((row) => row.lesson_id),
@@ -120,6 +134,7 @@
       try {
         await send("/rest/v1/learn_progress", { method: "POST", token: await token(), body: { lesson_id, attempts } });
       } catch (problem) {
+        if (problem.code === "23503") throw new Error("Finish your student details on your profile first, so we can save this.");
         if (problem.code !== "23505") throw problem; // 23505: already passed, which is fine
       }
     },

@@ -67,3 +67,10 @@ Students can add Learn to their phone. `public/app.webmanifest` sets the name an
 ## Address
 
 `LEARN_ON_SUBDOMAIN` in the main `next.config.ts` is on, so `/learn` opens learn.phantomiretechnologies.com. If it is ever turned off, also change `site` in `astro.config.mjs` and the share link in `public/app.js`.
+
+## Security
+
+- The database rules let a student see and change only their own details.
+- `next.config.ts` sends the browser protections. `LEARN_RULES` lists what Learn may load, so add any new outside address there.
+- To turn on the robot check, put the Cloudflare Turnstile site key in `src/data/site.js` and the secret key in Supabase as `TURNSTILE_SECRET`.
+- After changing `supabase/functions/sign-up/index.ts`, paste it into Supabase and deploy it. Pushing to GitHub does not update it.

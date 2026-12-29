@@ -19,6 +19,9 @@ const db = createClient(
 /** A campus shares one network, so this is generous. */
 const MOST_PER_HOUR = 60;
 
+/** Everyone together. Stops one person pretending to be many networks. */
+const MOST_PER_HOUR_IN_ALL = 500;
+
 const headers = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "content-type, apikey, authorization",
@@ -41,6 +44,19 @@ async function hash(value: string) {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
 
+/** Ask Cloudflare whether a person filled in the form. Skipped until TURNSTILE_SECRET is set. */
+async function isPerson(answer: string) {
+  const secret = Deno.env.get("TURNSTILE_SECRET");
+  if (!secret) return true;
+
+  const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ secret, response: answer }),
+  });
+  return (await check.json()).success === true;
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { headers });
   if (request.method !== "POST") return reply(405, { message: "Not allowed." });
@@ -56,14 +72,42 @@ Deno.serve(async (request) => {
   const whatsapp = cleanNumber(text("whatsapp", 30));
   const password = String(form.password ?? "");
 
+  // Someone who is already logged in but has no student details yet, such as an admin
+  if (form.complete === true) {
+    const pass = (request.headers.get("authorization") ?? "").replace(/^Bearer /i, "");
+    const { data: login } = await db.auth.getUser(pass);
+    if (!login?.user) return reply(401, { message: "Please log in again." });
+    if (full_name.length < 2) return reply(400, { message: "Please enter your name." });
+    if (!/^[1-9]\d{9,14}$/.test(whatsapp)) return reply(400, { message: "Please check your WhatsApp number." });
+    if (form.agreed !== true) return reply(400, { message: "Please tick the box to agree first." });
+
+    const { error } = await db.from("learn_students").insert({
+      id: login.user.id,
+      email: login.user.email,
+      full_name,
+      whatsapp,
+      campus: text("campus", 80) || null,
+    });
+    if (error?.code === "23505") return reply(409, { message: "That WhatsApp number is already used by another account." });
+    if (error) {
+      console.error("complete", error.code, error.message);
+      return reply(500, { message: "We could not save your details. Please try again." });
+    }
+    return reply(200, { ok: true });
+  }
+
   if (full_name.length < 2) return reply(400, { message: "Please enter your name." });
   if (!/^[1-9]\d{9,14}$/.test(whatsapp)) return reply(400, { message: "Please check your WhatsApp number." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply(400, { message: "Please check your email address." });
   if (password.length < 8 || password.length > 72) return reply(400, { message: "Your password needs at least 8 characters." });
   if (form.agreed !== true) return reply(400, { message: "Please tick the box to agree first." });
 
+  if (!(await isPerson(text("robot_check", 3000)))) {
+    return reply(400, { message: "Please complete the robot check, then try again." });
+  }
+
   // Slow down robots
-  const ip_hash = await hash((request.headers.get("x-forwarded-for") ?? "").split(",")[0]);
+  const ip_hash = await hash(request.headers.get("cf-connecting-ip") ?? (request.headers.get("x-forwarded-for") ?? "").split(",")[0]);
   const hourAgo = new Date(Date.now() - 3600_000).toISOString();
 
   const { count } = await db
@@ -72,8 +116,13 @@ Deno.serve(async (request) => {
     .eq("ip_hash", ip_hash)
     .gte("created_at", hourAgo);
 
-  if ((count ?? 0) >= MOST_PER_HOUR) {
-    return reply(429, { message: "Too many sign-ups from this network. Try again in an hour." });
+  const { count: everyone } = await db
+    .from("learn_signup_attempts")
+    .select("id", { count: "exact", head: true })
+    .gte("created_at", hourAgo);
+
+  if ((count ?? 0) >= MOST_PER_HOUR || (everyone ?? 0) >= MOST_PER_HOUR_IN_ALL) {
+    return reply(429, { message: "Too many sign-ups right now. Try again in an hour." });
   }
   await db.from("learn_signup_attempts").insert({ ip_hash });
 

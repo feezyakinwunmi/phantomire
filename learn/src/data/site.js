@@ -18,3 +18,10 @@ export const LIVE_CLASSES = "https://www.phantomiretechnologies.com/register";
  */
 export const DB_URL = "https://vwrmtwswnydrbzxsfclt.supabase.co";
 export const DB_KEY = "sb_publishable_f3GWsxKLGIYzTI6qgh4-Qg_A1aulON4";
+
+/**
+ * Cloudflare Turnstile: checks that a person is signing up, not a robot.
+ * Paste the SITE key here to turn it on. The SECRET key goes in Supabase,
+ * under Edge Functions > Secrets, with the name TURNSTILE_SECRET.
+ */
+export const ROBOT_CHECK = "";

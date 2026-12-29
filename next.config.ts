@@ -5,7 +5,41 @@ const LEARN_ON_SUBDOMAIN = true;
 const LEARN_URL = "https://learn.phantomiretechnologies.com";
 const LEARN_HOST = { type: "host" as const, value: "learn.phantomiretechnologies.com" };
 
+/** Sent with every page. They tell browsers to refuse common tricks. */
+const SAFETY = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" }, // other sites cannot show ours inside theirs
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
+/**
+ * What Learn's pages may load. Student code runs on the page, so inline scripts
+ * must stay allowed, but nothing can send data anywhere except our own database.
+ */
+const LEARN_RULES = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https:",
+  "media-src 'self' data: https:",
+  "frame-src 'self' https:",
+  "connect-src 'self' https://vwrmtwswnydrbzxsfclt.supabase.co",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+
+  async headers() {
+    return [
+      { source: "/:path*", headers: SAFETY },
+      { source: "/:path*", has: [LEARN_HOST], headers: [{ key: "Content-Security-Policy", value: LEARN_RULES }] },
+    ];
+  },
+
   images: {
     // Ambassador photos uploaded from the admin panel live in Supabase Storage.
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],

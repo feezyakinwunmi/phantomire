@@ -429,6 +429,7 @@
 
     gate.hidden = true;
     body.hidden = false;
+    window.Account.open(id);
     startEditors();
 
     const turn = find("[data-turn]");
@@ -487,16 +488,22 @@
 
   /** How far the student is in each course, with the course they studied last first. */
   function progressIn(outline, me) {
-    const last = [...new Set(me.passed.map((id) => id.split("/")[0]).reverse())];
+    const opened = window.Account.opened();
+    const last = [...new Set([...opened, ...me.passed.map((id) => id.split("/")[0]).reverse()])];
 
-    return Object.entries(outline).map(([id, course]) => ({
-      id,
-      name: course.name,
-      total: course.lessons.length,
-      done: course.lessons.filter(([lesson]) => me.passed.includes(lesson)).length,
-      next: course.lessons.find(([lesson]) => !me.passed.includes(lesson)),
-      first: course.lessons[0],
-    })).sort((a, b) => (last.indexOf(a.id) + 1 || 99) - (last.indexOf(b.id) + 1 || 99));
+    return Object.entries(outline).map(([id, course]) => {
+      const done = course.lessons.filter(([lesson]) => me.passed.includes(lesson)).length;
+      return {
+        id,
+        name: course.name,
+        total: course.lessons.length,
+        done,
+        percent: Math.round((done / course.lessons.length) * 100),
+        started: done > 0 || opened.includes(id),
+        next: course.lessons.find(([lesson]) => !me.passed.includes(lesson)),
+        first: course.lessons[0],
+      };
+    }).sort((a, b) => (last.indexOf(a.id) + 1 || 99) - (last.indexOf(b.id) + 1 || 99));
   }
 
   /** Make an element: make("p", { className: "x", textContent: "Hi" }, child, child) */
@@ -518,9 +525,9 @@
   /** Landing page: "Continue studying", and small bars on the course cards. */
   function showProgress(me) {
     const section = find("[data-carry]");
-    if (!section || !me.passed.length) return;
+    if (!section) return;
 
-    const courses = progressIn(JSON.parse(section.dataset.carry), me).filter((course) => course.done);
+    const courses = progressIn(JSON.parse(section.dataset.carry), me).filter((course) => course.started);
     const open = courses.filter((course) => course.next);
 
     find("ul", section).replaceChildren(...open.map((course) => make("li", {},
@@ -530,7 +537,7 @@
           make("b", { textContent: course.name }),
           make("small", { textContent: `Next: ${course.next[1]}` }),
           bar(course),
-          make("small", { textContent: `${course.done} of ${course.total} lessons` }))))));
+          make("small", { textContent: `${course.percent}% done, ${course.done} of ${course.total} lessons` }))))));
     section.hidden = !open.length;
 
     const resume = find("[data-resume]");
@@ -538,7 +545,7 @@
 
     courses.forEach((course) => {
       const foot = find(`.card-${course.id} .card-foot`);
-      foot.replaceChildren(make("b", { className: "go", textContent: course.next ? "Continue" : "Finished" }), make("span", { textContent: `${course.done} of ${course.total}` }));
+      foot.replaceChildren(make("b", { className: "go", textContent: course.next ? "Continue" : "Finished" }), make("span", { textContent: `${course.percent}% done` }));
       if (course.next) find(`.card-${course.id} a`).href = lessonLink(course.next);
       foot.after(bar(course));
     });
@@ -564,6 +571,7 @@
     const days = new Set(me.days.map((day) => dayName(new Date(day))));
 
     page.hidden = false;
+    if (!me.known) return askDetails(page);
     document.title = `${me.name.split(" ")[0]} | Phantomire Learn`;
 
     /* The card */
@@ -574,15 +582,15 @@
     find("[data-my-since]").textContent = me.since ? `Student since ${new Date(me.since).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}` : "";
 
     /* What to do next */
-    const next = courses.find((course) => course.done && course.next) ?? courses.find((course) => course.next);
+    const next = courses.find((course) => course.started && course.next) ?? courses.find((course) => course.id === me.wanted) ?? courses.find((course) => course.next);
     const card = find("[data-next-up]");
     if (next) {
       card.href = lessonLink(next.next);
       find("img", card).src = `${ROOT}img/${next.id}.webp`;
-      find("small", card).textContent = next.done ? `${next.name}, lesson ${next.done + 1} of ${next.total}` : `Start with ${next.name}`;
+      find("small", card).textContent = next.started ? `${next.name}, lesson ${next.done + 1} of ${next.total}` : `Start with ${next.name}`;
       find("b", card).textContent = next.next[1];
       find(".bar i", card).style.width = `${(next.done / next.total) * 100}%`;
-      find("em", card).textContent = next.done ? "Continue" : "Start";
+      find("em", card).textContent = next.started ? "Continue" : "Start";
     } else {
       card.hidden = true;
     }
@@ -604,13 +612,16 @@
         make("span", { textContent: ago ? label.slice(0, 3) : "Today" }));
     }));
 
-    /* Every course */
-    find("[data-my-courses]").replaceChildren(...courses.map((course) => make("li", { className: course.next ? "" : "finished" },
+    /* The courses they have started */
+    const started = courses.filter((course) => course.started);
+    find("[data-no-courses]").hidden = started.length > 0;
+    find("[data-more-courses]").hidden = !started.length;
+    find("[data-my-courses]").replaceChildren(...started.map((course) => make("li", { className: course.next ? "" : "finished" },
       make("a", { href: lessonLink(course.next ?? course.first) },
         photo(course.id),
         make("span", {}, make("b", { textContent: course.name }), bar(course)),
-        make("small", { textContent: course.next ? `${course.done} of ${course.total}` : "Finished" }),
-        make("em", { textContent: !course.next ? "Revise" : course.done ? "Continue" : "Start" })))));
+        make("small", { textContent: course.next ? `${course.percent}%` : "Finished" }),
+        make("em", { textContent: course.next ? "Continue" : "Revise" })))));
 
     /* Share */
     const studying = courses.filter((course) => course.done).map((course) => course.name);
@@ -639,6 +650,27 @@
     });
   }
 
+  /** For a login without student details, such as the admin's. Nothing can be saved until these are added. */
+  function askDetails(page) {
+    const form = find("#missing-form");
+    findAll(".profile-side, .profile-main", page).forEach((part) => { part.hidden = true; });
+    find("[data-missing]").hidden = false;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const note = find(".form-note", form);
+      if (!form.reportValidity()) return;
+      note.textContent = "Saving...";
+      try {
+        await window.Account.complete({ full_name: form.full_name.value.trim(), whatsapp: form.whatsapp.value.trim(), campus: form.campus.value.trim(), agreed: form.agreed.checked });
+        location.reload();
+      } catch (problem) {
+        note.textContent = problem.message;
+      }
+    });
+    findAll("[data-leave]", page).forEach((part) => part.addEventListener("click", () => find("[data-logout]").click()));
+  }
+
   function startJoin(page) {
     const signup = find("#signup-form");
     const login = find("#login-form");
@@ -656,6 +688,9 @@
       signup.hidden = which !== "signup";
       login.hidden = which !== "login";
       find("[data-side]").hidden = which !== "signup";
+      find("[data-login-art]").hidden = which !== "login";
+      page.classList.toggle("logging-in", which === "login");
+      document.title = which === "login" ? "Log in | Phantomire Learn" : "Create your free account | Phantomire Learn";
       const other = which === "login" ? ["New here? ", "Create an account", "signup"] : ["Already have an account? ", "Log in", "login"];
       const change = Object.assign(document.createElement("button"), { type: "button", textContent: other[1] });
       change.addEventListener("click", () => show(other[2]));
@@ -685,12 +720,13 @@
       fillCard();
       nudge();
     }));
-    find("[data-peek]", signup).addEventListener("click", (event) => {
-      const hidden = signup.password.type === "password";
-      signup.password.type = hidden ? "text" : "password";
-      event.target.textContent = hidden ? "Hide" : "Show";
-      event.target.setAttribute("aria-pressed", String(hidden));
-    });
+    findAll("[data-peek]", page).forEach((press) => press.addEventListener("click", () => {
+      const box = press.form.password;
+      const hidden = box.type === "password";
+      box.type = hidden ? "text" : "password";
+      press.textContent = hidden ? "Hide" : "Show";
+      press.setAttribute("aria-pressed", String(hidden));
+    }));
 
     /* ----- Moving between the steps ----- */
     const go = (to) => {
@@ -731,6 +767,7 @@
         return true;
       } catch (problem) {
         // A used number or email is fixed on step three
+        window.turnstile?.reset(); // each robot check works once
         if (form === signup && /number|email/i.test(problem.message)) go(2);
         note.textContent = problem.message;
         return false;
@@ -766,6 +803,7 @@
           ambassador_code: text("ambassador_code"),
           wants_live_class: signup.wants_live_class.checked,
           agreed: signup.agreed.checked,
+          robot_check: window.turnstile?.getResponse() ?? "",
         });
       });
       if (!made) return;

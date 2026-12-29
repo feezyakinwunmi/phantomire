@@ -257,7 +257,7 @@ a { color: var(--violet); }
 .join details { margin-top: 14px; font-size: 15px; }
 .join summary { padding: 6px 0; color: var(--violet); font-weight: 600; cursor: pointer; }
 .secret { position: relative; }
-.join .secret input { padding-right: 72px !important; }
+.secret input { padding-right: 72px !important; }
 .secret button { position: absolute; right: 4px; top: 2px; bottom: 2px; padding: 0 12px; border: 0; background: none; color: var(--violet); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
 .join .tick { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; line-height: 1.45; }
 .join .tick input { flex: none; width: 21px; height: 21px; margin: 0; accent-color: var(--violet); }
@@ -272,6 +272,35 @@ a { color: var(--violet); }
 .help, .switch { margin: 16px 0 0; font-size: 15px; }
 .switch button, .quiet { padding: 6px 0; border: 0; background: none; color: var(--violet); font: inherit; font-weight: 650; text-decoration: underline; cursor: pointer; }
 .quiet { display: block; margin-top: 12px; }
+
+/* Log in: the dark stage from the landing page beside a plain white form */
+.join.logging-in { gap: 0; padding: 0; background: #fff; }
+.logging-in .join-main { width: 100%; max-width: 400px; margin: 0 auto; padding: 28px 16px 48px; }
+.logging-in h1 { margin-bottom: 6px; font-size: 28px; }
+.login-line { margin: 0 0 22px; color: var(--soft); font-size: 15.5px; }
+.login-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 16px; }
+.login-row label { margin: 0 !important; }
+.login-row a { font-size: 14.5px; font-weight: 600; }
+.logging-in .btn { min-height: 50px; border: 0; border-radius: 12px; background: linear-gradient(92deg, #8b2be2, #c026d3); box-shadow: 0 14px 30px -12px #a026ffbf; }
+.logging-in .btn:hover { filter: brightness(1.1); }
+.logging-in .switch { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e6def2; }
+
+.login-art { position: relative; overflow: hidden; height: 210px; background: #08070e; }
+.login-art img { position: absolute; left: 50%; top: 24px; width: 270px; height: auto; transform: translateX(-46%) scaleX(-1); }
+.login-ring, .login-disc { position: absolute; left: 50%; top: 142px; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; }
+.login-ring { width: 380px; background: #181428; box-shadow: 0 0 70px #000; }
+.login-disc { overflow: hidden; width: 236px; background: #0a0911; box-shadow: 0 0 0 1.5px #b14dff, 0 0 60px #a21fe066; }
+.login-disc i { position: absolute; left: 14%; top: 56%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 25%, #e06bff, #a21fe0 48%, #6a12b8); }
+.login-art p { display: none; }
+
+.missing { max-width: 440px; }
+.missing > p { margin: 10px 0 20px; }
+.missing label { display: block; margin-top: 14px; font-size: 15px; font-weight: 600; }
+.missing input:not([type=checkbox]) { display: block; width: 100%; min-height: 44px; margin-top: 5px; padding: 8px 12px; border: 2px solid #cfc3e2; border-radius: 10px; font: inherit; }
+.missing .tick { display: flex; gap: 10px; font-weight: 400; line-height: 1.45; }
+.missing .tick input { flex: none; width: 21px; height: 21px; margin: 0; accent-color: var(--violet); }
+.missing .btn { margin: 18px 0 10px; }
+.no-courses { margin: 14px 0 0; font-size: 15.5px; }
 
 /* ---------- 7. Progress and profile ---------- */
 .bar { display: block; height: 6px; border-radius: 9px; background: #ddd0f0; overflow: hidden; }
@@ -341,6 +370,15 @@ a { color: var(--violet); }
   .id-body { padding: 16px 18px 12px; }
   .id-name { font-size: 20px; }
   .id-foot { display: flex; }
+
+  .join.logging-in { grid-template-columns: 46% 1fr; align-content: stretch; justify-content: stretch; min-height: max(560px, calc(100svh - 56px)); padding: 0; }
+  .logging-in .join-main { align-self: center; padding: 40px 24px; }
+  .login-art { height: auto; }
+  .login-ring, .login-disc { top: 46%; }
+  .login-ring { width: 700px; }
+  .login-disc { width: 400px; }
+  .login-art img { top: 46%; width: 459px; transform: translate(-39.4%, -51.5%) scaleX(-1); }
+  .login-art p { display: block; position: absolute; inset: auto 0 36px; margin: 0; color: #fff; font-size: 18px; font-weight: 600; text-align: center; }
 
   .profile { grid-template-columns: 270px minmax(0, 1fr); gap: 56px; padding-block: 40px 72px; }
   .profile-side { display: grid; align-content: start; justify-items: start; gap: 14px; }

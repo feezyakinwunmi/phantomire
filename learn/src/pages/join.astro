@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { courses } from "../data/courses.js";
 import { getOutline } from "../data/outline.js";
-import { WHATSAPP } from "../data/site.js";
+import { WHATSAPP, ROBOT_CHECK } from "../data/site.js";
 
 /** Every course with its lessons, for progress and "Next". */
 const outline = await getOutline();
@@ -28,6 +28,14 @@ const help = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hello, I cann
         </div>
         <p class="id-foot"><img src="img/logo.png" alt="" width="18" height="19" /> Phantomire Learn student</p>
       </div>
+    </div>
+
+    <!-- ===== Beside the log in form ===== -->
+    <div class="login-art" data-login-art hidden>
+      <span class="login-ring" aria-hidden="true"></span>
+      <span class="login-disc" aria-hidden="true"><i></i></span>
+      <img src="img/figure.webp" alt="" width="900" height="780" />
+      <p>Your lessons are where you left them.</p>
     </div>
 
     <div class="join-main">
@@ -95,6 +103,8 @@ const help = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hello, I cann
              fill in hidden text boxes by themselves, which would block real students. -->
         <input class="trap" name="robot" type="checkbox" tabindex="-1" aria-hidden="true" />
 
+        {ROBOT_CHECK && <div class="cf-turnstile" data-sitekey={ROBOT_CHECK} data-appearance="interaction-only"></div>}
+
         <p class="form-note" role="alert"></p>
         <button class="btn" type="submit" data-next>Next</button>
       </form>
@@ -108,16 +118,23 @@ const help = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hello, I cann
 
       <!-- ===== Log in ===== -->
       <form id="login-form" novalidate hidden>
-        <h1>Welcome back</h1>
+        <h1>Log in to Learn</h1>
+        <p class="login-line">Use your sign-up email and password.</p>
+
         <label for="login_email">Email</label>
         <input id="login_email" name="email" type="email" required autocomplete="email" data-wrong="Enter the email you signed up with." />
 
-        <label for="login_password">Password</label>
-        <input id="login_password" name="password" type="password" required autocomplete="current-password" data-wrong="Enter your password." />
+        <div class="login-row">
+          <label for="login_password">Password</label>
+          <a href={help}>Forgot it?</a>
+        </div>
+        <div class="secret">
+          <input id="login_password" name="password" type="password" required autocomplete="current-password" data-wrong="Enter your password." />
+          <button type="button" data-peek aria-pressed="false">Show</button>
+        </div>
 
         <p class="form-note" role="alert"></p>
         <button class="btn" type="submit">Log in</button>
-        <p class="help"><a href={help}>Forgot your password? Message us</a></p>
       </form>
 
       <p class="switch" data-switch></p>
@@ -171,6 +188,28 @@ const help = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hello, I cann
 
       <h2>My courses</h2>
       <ul class="my-courses" data-my-courses></ul>
+      <p class="no-courses" data-no-courses hidden>You haven’t started a course yet. <a href="index.html#courses">Pick one</a></p>
+      <p class="no-courses" data-more-courses hidden><a href="index.html#courses">Start another course</a></p>
+    </div>
+
+    <!-- Only for a login that has no student details yet -->
+    <div class="missing" data-missing hidden>
+      <h1>Finish your student details</h1>
+      <p>You are logged in, but this login has no student details, so we cannot save your lessons yet.</p>
+      <form id="missing-form">
+        <label for="missing_name">Your full name</label>
+        <input id="missing_name" name="full_name" required minlength="2" maxlength="80" autocomplete="name" />
+        <label for="missing_whatsapp">WhatsApp number</label>
+        <input id="missing_whatsapp" name="whatsapp" type="tel" required minlength="10" maxlength="20" autocomplete="tel" />
+        <label for="missing_campus">Your school, if you have one</label>
+        <input id="missing_campus" name="campus" maxlength="80" />
+        <label class="tick"><input name="agreed" type="checkbox" required /> <span>Phantomire can keep these details and message me about lessons and classes. I can ask to be removed at any time.</span></label>
+        <p class="form-note" role="alert"></p>
+        <button class="btn" type="submit">Save my details</button>
+      </form>
+      <button type="button" class="quiet" data-leave>Log out</button>
     </div>
   </section>
+
+  {ROBOT_CHECK && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 </Base>
