@@ -29,10 +29,13 @@
     }
 
     const text = await answer.text();
-    const data = text ? JSON.parse(text) : null;
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { /* not a normal answer: the code below explains it */ }
 
     if (!answer.ok) {
-      const problem = new Error(data?.message || "Something went wrong. Please try again.");
+      // The database says "message", the login service says "msg"
+      const reason = data?.message || data?.msg || data?.error_description;
+      const problem = new Error(reason || `Something went wrong (code ${answer.status}). Please try again.`);
       problem.status = answer.status;
       problem.code = data?.error_code || data?.code;
       throw problem;
@@ -76,7 +79,13 @@
 
     async signUp(details) {
       await send("/functions/v1/sign-up", { method: "POST", body: details });
-      await this.logIn(details.email, details.password);
+
+      // The account exists now, so a problem here must not send them back to sign up again
+      try {
+        await this.logIn(details.email, details.password);
+      } catch (problem) {
+        throw new Error(`Your account is ready, but we could not log you in. Press "Log in" below. (${problem.message})`);
+      }
     },
 
     async logOut() {

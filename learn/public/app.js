@@ -755,7 +755,7 @@
 
       const text = (name) => signup[name].value.trim();
       const made = await send(signup, async () => {
-        if (signup.website.value) throw new Error("Something went wrong. Please try again."); // a robot filled the hidden box
+        if (signup.robot.checked) throw new Error("We could not check your form. Please reload the page and try again."); // a robot ticked the hidden box
         await window.Account.signUp({
           full_name: text("full_name"),
           whatsapp: text("whatsapp"),

@@ -91,8 +91,9 @@ const help = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hello, I cann
           <label class="tick"><input id="wants_live_class" name="wants_live_class" type="checkbox" /> <span>Tell me about paid live classes too</span></label>
         </fieldset>
 
-        <!-- Hidden from people. Only spam robots fill it in. -->
-        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <!-- Hidden from people. Only spam robots tick it. It is a tick box because browsers
+             fill in hidden text boxes by themselves, which would block real students. -->
+        <input class="trap" name="robot" type="checkbox" tabindex="-1" aria-hidden="true" />
 
         <p class="form-note" role="alert"></p>
         <button class="btn" type="submit" data-next>Next</button>
