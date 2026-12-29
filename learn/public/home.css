@@ -11,82 +11,75 @@
 /* ---------- 1. Buttons ---------- */
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn { border-radius: 99px; }
-.btn.white { background: #fff; border-color: #fff; color: #3b1173; }
-.btn.white:hover { background: #f3e6ff; }
-.btn.line-btn { background: transparent; border-color: #ffffff80; color: #fff; }
-.btn.line-btn:hover { background: #ffffff1f; }
+.btn.cta { border: 0; border-radius: 14px; background: linear-gradient(92deg, #8b2be2, #c026d3); color: #fff; box-shadow: inset 0 0 0 1px #ffffff2e, 0 14px 30px -10px #a026ffbf; transition: transform .3s, filter .3s; }
+.btn.cta:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn.ghost { border: 1px solid #14121c29; border-radius: 14px; background: #fff; color: var(--ink); }
+.btn.ghost:hover { border-color: #14121c73; background: #f6f3fb; }
 
-/* ---------- 2. Hero ---------- */
-.hero {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  align-content: center;
-  padding: 36px var(--edge) 64px;
-  background: var(--violet);
-  color: #fff;
+/* ---------- 2. Hero ----------
+   The same family as the main Phantomire homepage: a white curved panel for
+   the words and a dark layered stage for the photo, with neon details.
+   Order from back to front: rings, disc, white panel, skill icons, photo, words. */
+.hero { position: relative; isolation: isolate; overflow: hidden; background: #08070e; color: var(--ink); }
+
+/* Words */
+.hero-copy { position: relative; z-index: 4; padding: 34px 16px 0; }
+.hero h1 { margin: 0; letter-spacing: -0.03em; }
+.lead { display: block; font-size: 24px; font-weight: 600; line-height: 1.2; }
+.big { display: block; width: fit-content; margin-top: 4px; padding-bottom: .1em; font-size: clamp(27px, 8.7vw, 46px); font-weight: 800; line-height: 1.12; letter-spacing: -0.04em; background: linear-gradient(92deg, #7b24e3, #dd1fd6); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.hero-copy p { max-width: 46ch; margin: 14px 0 22px; font-size: 16px; line-height: 1.65; color: #5a5766; }
+.hero-copy > .dash { display: none; }
+.hero-copy > * { animation: rise-in .8s var(--ease) both; }
+.hero-copy > p { animation-delay: .12s; }
+.hero-copy > .actions { animation-delay: .22s; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(18px); } }
+
+/* The stage. Everything in it is measured from this box, so it grows as one piece. */
+.stage-art { position: relative; width: var(--w); aspect-ratio: 900 / 780; }
+.ring, .disc, .halftone, .outline { position: absolute; border-radius: 50%; }
+.ring { will-change: transform; }
+.ring, .disc { left: 39.4%; top: 51.5%; aspect-ratio: 1; translate: -50% -50%; }
+.ring-3 { width: 178%; background: #100d1b; box-shadow: 0 0 90px #000; animation: breathe 11s ease-in-out infinite alternate; }
+.ring-2 { width: 128%; background: #181428; box-shadow: 0 0 70px #000c; animation: breathe 8s ease-in-out infinite alternate-reverse; }
+@keyframes breathe { to { scale: 1.045; } }
+
+/* The full circle, with a violet sun coming up inside it */
+.disc { overflow: hidden; width: 86%; background: #0a0911; box-shadow: 0 0 0 1.5px #b14dff, 0 0 60px #a21fe066; }
+.disc i { position: absolute; left: 14%; top: 56%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 25%, #e06bff, #a21fe0 48%, #6a12b8); box-shadow: 0 0 90px 12px #b026ff8c; animation: sunrise 9s ease-in-out infinite alternate; }
+@keyframes sunrise { from { transform: translateY(7%); } to { transform: translateY(-7%); } }
+
+.halftone { left: -34%; top: 34%; width: 60%; height: 84%; background: radial-gradient(circle, #c8aaff8c 1.7px, transparent 2.3px) 0 0 / 12px 12px; -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
+
+.outline { aspect-ratio: 1; border: 1.5px solid #be5affd9; }
+.outline-a { left: -3%; top: 74%; width: 7%; animation: hover 7s ease-in-out infinite alternate; }
+.outline-b { left: 4%; top: 6%; width: 3.6%; opacity: .6; animation: hover 5s ease-in-out infinite alternate-reverse; }
+@keyframes hover { from { transform: translateY(-8px); } to { transform: translateY(10px); } }
+
+/* A bar and four ticks */
+.dash { display: flex; align-items: center; gap: 3px; height: 5px; }
+.dash i { width: 46px; height: 100%; background: #a33bff; box-shadow: 0 0 10px #be3cff99; }
+.dash b { width: 3px; height: 100%; background: #a33bff; }
+.dash-a, .dash-b { position: absolute; z-index: 3; }
+.dash-a { left: 56%; top: 96%; }
+.dash-b { left: 2%; top: 20%; flex-direction: row-reverse; }
+
+/* The photo is turned round, so she reaches towards the words */
+.figure { position: absolute; inset: 0; animation: arrive 1.1s var(--ease) both; }
+.figure img { display: block; width: 100%; height: auto; transform: scaleX(-1); translate: calc(var(--x, 0) * -16px) calc(var(--y, 0) * -10px); transition: translate .6s ease-out; animation: float 7s ease-in-out 1.2s infinite; }
+@keyframes arrive { from { opacity: 0; transform: translateX(-28px) scale(.97); } }
+@keyframes float { 50% { transform: scaleX(-1) translateY(-8px); } }
+
+.track, .wire { display: none; } /* larger screens only */
+
+/* Phones: words on top, then the white panel curves down into the stage */
+@media (max-width: 959px) {
+  .hero { display: flex; flex-direction: column; background: linear-gradient(#fff 50%, #08070e 0); }
+  .hero-copy { order: -1; padding-bottom: 40px; background: #fff; }
+  .stage-art { --w: min(84vw, 420px); z-index: 1; left: calc(50% - var(--w) * .394); margin: calc(6.25vw + 22px) 0 38px; }
+  .hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #08070e; }
+  .panel { position: absolute; z-index: 2; display: none; }
+  .hero-copy::after { content: ""; position: absolute; z-index: -1; left: 50%; bottom: calc(-6.25vw - 2px); width: 400%; margin-left: -200%; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 10px 60px #9632ff4d; }
 }
-.hero h1 { margin: 0; font-size: clamp(30px, 8.4vw, 46px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; }
-.hero .line { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
-.hero .line > span { display: block; animation: lift .9s var(--ease) both; }
-.hero .line:nth-child(2) > span { animation-delay: .12s; }
-@keyframes lift { from { transform: translateY(110%); } }
-
-.hero-copy { position: relative; z-index: 3; max-width: 560px; }
-.hero-copy p { max-width: 40ch; margin: 14px 0 20px; font-size: 16px; line-height: 1.55; }
-
-/* Slow clouds of colour, under the field of symbols */
-.glow, .field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.glow i { position: absolute; width: 58vmax; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #a21bd0b3, transparent); animation: drift 15s ease-in-out infinite alternate; }
-.glow i:nth-child(1) { right: -14vmax; top: -20vmax; }
-.glow i:nth-child(2) { left: -26vmax; bottom: -34vmax; background: radial-gradient(closest-side, #5b2be0b3, transparent); animation-duration: 19s; animation-delay: -6s; }
-.glow i:nth-child(3) { left: 32%; top: 38%; width: 40vmax; background: radial-gradient(closest-side, #1b0a33cc, transparent); animation-duration: 23s; animation-delay: -11s; }
-@keyframes drift { from { transform: translate(-7vmax, -4vmax) scale(.9); } to { transform: translate(8vmax, 6vmax) scale(1.15); } }
-
-/* The box is as big as the circle. She is wider, so her hand reaches out of it. */
-.hero-art { position: relative; z-index: 2; width: min(70vw, 300px); aspect-ratio: 1; margin: 48px auto 0; translate: 5% 0; }
-
-/* The dark disc also keeps her hair natural (the photo is slightly see-through there) */
-.disc { position: absolute; inset: 0; border-radius: 50%; background: #1b0a33; box-shadow: 0 0 0 5px #c31bd6, 0 0 70px #c31bd673; animation: grow 1s var(--ease) both; }
-@keyframes grow { from { transform: scale(.6); } }
-
-/* Two small planets going round the circle */
-.orbit { position: absolute; inset: -9%; border: 1.5px dashed #ffffff4d; border-radius: 50%; animation: turn 26s linear infinite; }
-.orbit i { position: absolute; left: 50%; top: -7px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 16px #fff; }
-.orbit i:last-child { top: auto; bottom: -5px; width: 9px; height: 9px; background: #f07bff; box-shadow: 0 0 14px #f07bff; }
-@keyframes turn { to { transform: rotate(1turn); } }
-
-.figure { position: absolute; left: -19.5%; top: -.4%; width: 114.8%; max-width: none; height: auto; animation: enter 1s .1s var(--ease) both; }
-@keyframes enter { from { transform: translateY(50px); opacity: 0; } }
-
-/* Her fingertips, where the ripples start */
-.hand { position: absolute; left: -11%; top: 31%; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 5px #f07bff; animation: touch 3.4s .9s ease-out infinite both; }
-@keyframes touch { 0% { transform: scale(0); opacity: 0; } 8% { transform: scale(1.3); opacity: 1; } 45%, 100% { transform: scale(.3); opacity: 0; } }
-
-.float {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 11px;
-  border-radius: 10px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 650;
-  white-space: nowrap;
-  box-shadow: 0 14px 34px #2a005a59;
-  translate: calc(var(--x, 0) * var(--depth, 0px)) calc(var(--y, 0) * var(--depth, 0px));
-  transition: translate .5s ease-out;
-  animation: bob 6s ease-in-out infinite alternate;
-}
-.float code { font: 600 13px var(--mono); color: #6b6480; }
-.float code b { color: var(--violet); }
-.f-code { display: none; left: 4%; top: 6%; } /* larger screens only */
-.f-play { left: -14%; top: 4%; animation-delay: -2s; }
-.f-data { left: -12%; bottom: 8%; animation-delay: -4s; }
-.f-safe { right: -11%; bottom: 24%; animation-delay: -1s; }
-@keyframes bob { from { transform: translateY(-5px); } to { transform: translateY(7px); } }
 
 /* ---------- 3. Small details, used in the hero and on the cards ---------- */
 .bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; }
@@ -219,13 +212,35 @@
 }
 
 @media (min-width: 960px) {
-  .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 48px; min-height: clamp(620px, 88vh, 760px); padding-block: 72px; }
-  .hero-copy p { font-size: 17px; }
-  .hero-art { width: clamp(380px, 32vw, 440px); margin: 0 0 0 auto; translate: 0 0; }
-  .f-code { display: flex; left: 34%; top: -5%; }
-  .f-play { left: auto; right: -11%; top: 24%; }
-  .f-safe { right: -9%; bottom: 17%; }
-  .f-data { left: -13%; bottom: 14%; }
+  /* --h is the height of the hero, and every other size follows from it */
+  .hero {
+    --h: clamp(600px, calc(100svh - 56px), min(800px, 60vw));
+    --left: max(40px, calc((100vw - 1320px) / 2));
+    --curve: calc(var(--left) + var(--h) * .8); /* where the white panel begins */
+    height: var(--h);
+  }
+  .stage-art { --w: calc(var(--h) * .95); position: absolute; left: var(--left); top: calc(var(--h) * .076); }
+  .figure { z-index: 3; }
+
+  .panel { position: absolute; z-index: 2; left: var(--curve); top: calc(var(--h) * -1.2); width: calc(var(--h) * 3.4); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: -14px 0 70px #9632ff4d; }
+
+  /* The skills move slowly down a dashed line, just inside the panel's edge */
+  .track { display: block; position: absolute; z-index: 2; left: calc(var(--curve) + var(--h) * .055); top: calc(var(--h) * -1.145); width: calc(var(--h) * 3.29); aspect-ratio: 1; border: 1.5px dashed #7b24e347; border-radius: 50%; }
+  .skill { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 13px; background: #14121c; box-shadow: 0 0 0 3px #fff, 0 14px 30px -10px #4c1d958c; offset-path: circle(50%); offset-rotate: 0deg; animation: travel 49s linear infinite; }
+  .skill:nth-child(odd) { background: linear-gradient(135deg, #8b2be2, #c026d3); }
+  .skill svg { width: 22px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .skill:nth-child(2) { animation-delay: -7s; } .skill:nth-child(3) { animation-delay: -14s; } .skill:nth-child(4) { animation-delay: -21s; }
+  .skill:nth-child(5) { animation-delay: -28s; } .skill:nth-child(6) { animation-delay: -35s; } .skill:nth-child(7) { animation-delay: -42s; }
+  @keyframes travel { from { offset-distance: 56%; } to { offset-distance: 44%; } }
+
+  .hero-copy { position: absolute; left: calc(var(--curve) + var(--h) * .17); right: 32px; top: 50%; max-width: 560px; padding: 0; translate: 0 -50%; }
+  .lead { font-size: clamp(24px, 2.4vw, 35px); }
+  .big { margin-top: 6px; font-size: clamp(33px, calc(5vw - 19px), 54px); }
+  .hero-copy p { max-width: 440px; margin: 20px 0 28px; font-size: 17px; }
+  .hero-copy > .dash { display: flex; margin: 30px 0 0 2px; }
+  .hero .btn { min-height: 50px; padding-inline: 26px; }
+
+  .wire { display: block; position: absolute; z-index: 3; right: -26px; bottom: -44px; width: 130px; fill: none; stroke: #7c3aed4d; transform: scaleX(-1); }
 
   .catalog, .tryout, .faq { padding-block: 60px; }
   .catalog-head { grid-template-columns: 1fr auto; align-items: center; }

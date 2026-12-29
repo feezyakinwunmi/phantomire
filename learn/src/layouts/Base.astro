@@ -87,7 +87,6 @@ const address = new URL(Astro.url.pathname.replace(/(index)?\.html$|index$/, "")
     <script is:inline src={`${root}account.js`}></script>
     {page === "lesson" && <script is:inline src={`${root}runner.js`}></script>}
     <script is:inline src={`${root}app.js`}></script>
-    {page === "home" && <script is:inline src="hero.js"></script>}
     <script is:inline src={`${root}install.js`}></script>
   </body>
 </html>

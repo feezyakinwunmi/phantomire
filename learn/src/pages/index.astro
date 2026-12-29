@@ -20,6 +20,17 @@ const list = courses.map((course) => ({
 /** Every course with its lessons, for "Continue studying". */
 const outline = await getOutline();
 
+/** The small icons in the hero, one for each course, in the same order. */
+const icons = [
+  "m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14",                                                   // HTML
+  "M12 3c3.5 4 6 7 6 10.500a6 6 0 0 1-12 0C6 10 8.500 7 12 3ZM9 14a3 3 0 0 0 3 3",              // CSS
+  "M9 4c-3 0-3 2-3 4s0 4-3 4c3 0 3 2 3 4s0 4 3 4M15 4c3 0 3 2 3 4s0 4 3 4c-3 0-3 2-3 4s0 4-3 4", // JavaScript
+  "M4 7h11v10H4zM15 11l5-3v8l-5-3",                                                           // Content creation
+  "M3 6h18v12H3zM10 9.500v5l4.500-2.500z",                                                       // Earning from YouTube
+  "M4 20h16M7 20v-7M12 20V5M17 20v-10",                                                       // Data analysis
+  "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4",                                     // Cybersecurity
+];
+
 /** Common questions. Edit the words here. */
 const questions = [
   ["Is it really free?", "Yes. Every lesson on this site is free, with no card and no trial. Only the live classes with a teacher are paid."],
@@ -37,37 +48,43 @@ const questions = [
   description="Learn to code, create content, work with data and stay safe online. Free, practical lessons you can do on your phone."
   page="home"
 >
-  <!-- ============ HERO ============ -->
+  <!-- ============ HERO: the same style as the main Phantomire homepage, with the layout turned round ============ -->
   <section class="hero" data-parallax>
-    <!-- The moving background. public/hero.js draws it. -->
-    <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
-    <canvas class="field" data-field aria-hidden="true"></canvas>
+    <!-- The dark stage, from back to front -->
+    <div class="stage-art">
+      <span class="ring ring-3" aria-hidden="true"></span>
+      <span class="ring ring-2" aria-hidden="true"></span>
+      <span class="halftone" aria-hidden="true"></span>
+      <span class="disc" aria-hidden="true"><i></i></span>
+      <span class="outline outline-a" aria-hidden="true"></span>
+      <span class="outline outline-b" aria-hidden="true"></span>
+      <span class="dash dash-a" aria-hidden="true"><i></i><b></b><b></b><b></b><b></b></span>
+      <span class="dash dash-b" aria-hidden="true"><i></i><b></b><b></b><b></b><b></b></span>
+      <div class="figure"><img src="img/figure.webp" alt="A young woman in a virtual reality headset reaching forward" width="900" height="780" fetchpriority="high" /></div>
+    </div>
+
+    <!-- The white curved panel, with the seven skills travelling along its edge -->
+    <span class="panel" aria-hidden="true"></span>
+    <div class="track" aria-hidden="true">
+      {icons.map((icon) => (
+        <span class="skill"><svg viewBox="0 0 24 24"><path d={icon} /></svg></span>
+      ))}
+    </div>
 
     <div class="hero-copy">
       <h1>
-        <span class="line"><span>You’ve saved enough tutorials.</span></span>
-        <span class="line"><span>Now make something.</span></span>
+        <span class="lead">You’ve saved enough tutorials.</span>
+        <span class="big">Now make something.</span>
       </h1>
       <p>Pick a skill, try it right on the page, then beat a small challenge to open the next lesson. It is free, and your phone is enough.</p>
       <div class="actions">
-        <a class="btn white" href={`${list[0].first}.html`} data-resume>Start lesson one</a>
-        <a class="btn line-btn" href="#courses">See the courses</a>
+        <a class="btn cta" href={`${list[0].first}.html`} data-resume>Start lesson one</a>
+        <a class="btn ghost" href="#courses">See the courses</a>
       </div>
+      <span class="dash" aria-hidden="true"><i></i><b></b><b></b><b></b><b></b></span>
     </div>
-    <div class="hero-art">
-      <span class="orbit" aria-hidden="true"><i></i><i></i></span>
-      <span class="disc" aria-hidden="true"></span>
-      <img class="figure" src="img/figure.webp" alt="A young woman in a virtual reality headset reaching forward" width="900" height="780" fetchpriority="high">
-      <span class="hand" data-hand aria-hidden="true"></span>
-      <div class="float f-code" data-depth="26"><code>&lt;button&gt;<b>Buy now</b>&lt;/button&gt;</code>
-      </div>
-      <div class="float f-play" data-depth="-20"><span class="player"><b></b><i></i></span>My first video
-      </div>
-      <div class="float f-data" data-depth="34">Sales this week <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
-      </div>
-      <div class="float f-safe" data-depth="-30"><span class="lock"></span>Account protected
-      </div>
-    </div>
+
+    <svg class="wire" viewBox="0 0 200 260" aria-hidden="true"><path d="M0 40 92 96 18 150ZM92 96l76 82L18 150M18 150l56 98 94-70M0 214l18-64M0 40 40 0l52 96M74 248 0 260" /></svg>
   </section>
 
   <!-- ============ CONTINUE STUDYING: app.js fills this in for students with progress ============ -->
