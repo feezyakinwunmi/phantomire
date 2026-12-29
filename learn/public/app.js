@@ -614,7 +614,7 @@
 
     /* Share */
     const studying = courses.filter((course) => course.done).map((course) => course.name);
-    const link = "It’s free, and you can do it on your phone. Come and learn with me: https://www.phantomiretechnologies.com/learn";
+    const link = "It’s free, and you can do it on your phone. Come and learn with me: https://learn.phantomiretechnologies.com";
     const message = total
       ? `I’ve passed ${total === 1 ? "1 lesson" : `${total} lessons`} on Phantomire Learn (${studying.join(", ")}). ${link}`
       : `I just joined Phantomire Learn. ${link}`;

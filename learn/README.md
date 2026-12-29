@@ -1,6 +1,6 @@
 # Phantomire Learn
 
-Free lessons at www.phantomiretechnologies.com/learn. The main site builds and publishes this folder: see `scripts/build-learn.mjs`. Built with Astro, so visitors download plain, light pages.
+Free lessons at learn.phantomiretechnologies.com. The main site builds and publishes this folder: see `scripts/build-learn.mjs`. Built with Astro, so visitors download plain, light pages.
 
 ## Run it
 
@@ -58,7 +58,7 @@ The lesson locks run in the browser. That is fine for free lessons, but paid les
 
 ## Ambassador links
 
-`www.phantomiretechnologies.com/learn/join?ref=CODE` fills in the ambassador's code and saves it with the sign-up.
+`learn.phantomiretechnologies.com/join?ref=CODE` fills in the ambassador's code and saves it with the sign-up.
 
 ## Home screen app
 
@@ -66,4 +66,4 @@ Students can add Learn to their phone. `public/app.webmanifest` sets the name an
 
 ## Address
 
-`LEARN_ON_SUBDOMAIN` in the main `next.config.ts` sends `/learn` to learn.phantomiretechnologies.com. When it is turned on, also change `site` in `astro.config.mjs` and the share link in `public/app.js`.
+`LEARN_ON_SUBDOMAIN` in the main `next.config.ts` is on, so `/learn` opens learn.phantomiretechnologies.com. If it is ever turned off, also change `site` in `astro.config.mjs` and the share link in `public/app.js`.

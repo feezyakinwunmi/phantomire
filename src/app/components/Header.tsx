@@ -42,8 +42,8 @@ const FEATURED_COURSES: Sub[] = COURSES.slice(0, 6).map((c) => ({
   icon: c.icon,
 }));
 
-/** The free learning app. next.config.ts decides which address it opens. */
-const LEARN = "/learn";
+/** Phantomire Learn, the free learning app. */
+const LEARN = "https://learn.phantomiretechnologies.com";
 
 type NavItem = { href: string; label: string; menu?: "services" | "courses"; live?: boolean };
 

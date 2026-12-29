@@ -3,7 +3,7 @@
  * ---------------------------------------------------------------
  * The learning site is its own small Astro project in /learn.
  * This builds it, then copies the finished pages into public/learn,
- * so they open at www.phantomiretechnologies.com/learn.
+ * so they open at learn.phantomiretechnologies.com.
  *
  * `npm run build` runs this before the main site.
  */

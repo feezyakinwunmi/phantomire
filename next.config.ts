@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-/** Turn this on once the subdomain is connected in Vercel: /learn will then open it. */
-const LEARN_ON_SUBDOMAIN = false;
+/** True sends every /learn address to the subdomain. Set to false to go back to /learn. */
+const LEARN_ON_SUBDOMAIN = true;
 const LEARN_URL = "https://learn.phantomiretechnologies.com";
 const LEARN_HOST = { type: "host" as const, value: "learn.phantomiretechnologies.com" };
 

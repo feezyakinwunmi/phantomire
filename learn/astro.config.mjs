@@ -7,10 +7,10 @@ import { defineConfig } from "astro/config";
  * `format: file`  makes html/links.html instead of html/links/index.html.
  *
  * This site is built by the main site's build (scripts/build-learn.mjs)
- * and opens at www.phantomiretechnologies.com/learn.
+ * and opens at learn.phantomiretechnologies.com.
  */
 export default defineConfig({
-  site: "https://www.phantomiretechnologies.com/learn/",
+  site: "https://learn.phantomiretechnologies.com/",
   build: { format: "file" },
   markdown: { syntaxHighlight: false },
 });
