@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import TodaysQuestion from "../components/TodaysQuestion.astro";
 import { courses } from "../data/courses.js";
 import { getOutline } from "../data/outline.js";
 import { WHATSAPP, ROBOT_CHECK } from "../data/site.js";
@@ -177,6 +178,8 @@ const help = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hello, I cann
         <em>Continue</em>
       </a>
 
+      <TodaysQuestion />
+
       <div class="numbers">
         <p><b data-total></b> <span data-total-word></span></p>
         <p><b data-streak></b> <span data-streak-word></span></p>
@@ -185,6 +188,7 @@ const help = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hello, I cann
 
       <h2>This week</h2>
       <ol class="week" data-week></ol>
+      <p class="longest" data-longest></p>
 
       <h2>My courses</h2>
       <ul class="my-courses" data-my-courses></ul>

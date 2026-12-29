@@ -2,12 +2,14 @@
 /**
  * LESSON PAGE: makes one page for every Markdown file in src/content.
  *
- * The lesson stays closed until account.js confirms the student is
- * logged in and has passed the lesson before it.
+ * Students read freely inside a session, then take its test. A lesson is
+ * locked only when the test of the session before it has not been passed.
  */
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import LessonList from "../../components/LessonList.astro";
 import { courses } from "../../data/courses.js";
+import { sessionsOf } from "../../data/outline.js";
 
 export async function getStaticPaths() {
   const lessons = await getCollection("lessons");
@@ -20,46 +22,26 @@ export async function getStaticPaths() {
 
 const { lesson, courseId } = Astro.props;
 const course = courses.find((item) => item.id === courseId);
-const { title, summary, minutes, challenge, quiz } = lesson.data;
+const { title, summary, minutes, hook, challenge } = lesson.data;
 
-const all = (await getCollection("lessons"))
-  .filter((item) => item.id.startsWith(`${courseId}/`))
-  .sort((a, b) => a.data.order - b.data.order);
+/** What comes after this lesson: another lesson, or the session test. */
+const session = (await sessionsOf(course)).find((item) => item.number === lesson.data.level);
+const next = session.steps[session.steps.findIndex((step) => step.id === lesson.id) + 1];
 
-const place = all.findIndex((item) => item.id === lesson.id);
-const after = all[place + 1];
+/** In a checkpoint or a final project the task is the lesson, so it starts open. */
+const isProject = /^(checkpoint|final project)/i.test(title);
 
 const { Content } = await render(lesson);
-const link = (item) => `../${item.id}.html`;
 ---
 
 <Base title={`${title} | ${course.name} | Phantomire Learn`} description={summary} root="../" page="lesson">
   <div class="lesson" data-lesson={lesson.id}>
-    <!-- ===== Lesson list, grouped by level ===== -->
-    <details class="side" open>
-      <summary>{course.name}, lesson {place + 1} of {all.length}</summary>
-      <div class="side-list">
-        {
-          course.levels.map((name, i) => (
-            <>
-              <h2>{name}</h2>
-              <ol start={all.findIndex((item) => item.data.level === i + 1) + 1}>
-                {all.filter((item) => item.data.level === i + 1).map((item) => (
-                  <li>
-                    <a href={link(item)} data-id={item.id} aria-current={item.id === lesson.id ? "page" : undefined}>{item.data.title}</a>
-                  </li>
-                ))}
-              </ol>
-            </>
-          ))
-        }
-      </div>
-    </details>
+    <LessonList course={course} here={lesson.id} />
 
     <article class="read">
       <h1>{title}</h1>
       <p class="intro">{summary}</p>
-      <p class="time">About {minutes} minutes</p>
+      <p class="time">{minutes} minute read</p>
 
       <!-- ===== Shown while the lesson is closed ===== -->
       <div class="gate" data-gate>
@@ -71,8 +53,9 @@ const link = (item) => `../${item.id}.html`;
       <div class="body" data-body hidden>
         <Content />
 
-        <section class="challenge" data-challenge={JSON.stringify(challenge.checks)}>
-          <h2>Challenge</h2>
+        {challenge && (
+        <details class="challenge" open={isProject} data-challenge={JSON.stringify(challenge.checks)}>
+          <summary>{isProject ? "Your project" : "Want to practise?"} <small>{isProject ? "Take your time" : "Optional"}</small></summary>
           <p>{challenge.task}</p>
           {challenge.start && <pre><code class="language-live">{challenge.start}</code></pre>}
 
@@ -118,29 +101,20 @@ const link = (item) => `../${item.id}.html`;
           <ul class="checks">{challenge.checks.map((item) => <li>{item.say}</li>)}</ul>
           <p class="challenge-note" role="status"></p>
           {challenge.fields && <button type="button" class="quiet" data-copy>Copy my answers</button>}
-        </section>
+        </details>
+        )}
 
-        <form class="quiz" data-quiz>
-          <h2>Quiz</h2>
-          <p>Get all {quiz.length} right to open the next lesson.</p>
-          {
-            quiz.map((item, n) => (
-              <fieldset data-answer={item.answer}>
-                <legend>{item.q}</legend>
-                {item.options.map((option, i) => (
-                  <label><input type="radio" name={`q${n}`} value={i} required /> <span>{option}</span></label>
-                ))}
-                <p class="why" hidden>{item.why}</p>
-              </fieldset>
-            ))
-          }
-          <button class="btn" type="submit">Check my answers</button>
-          <p class="quiz-note" role="status"></p>
-        </form>
+        <!-- ===== The end of the lesson ===== -->
+        <div class="finish" data-finish={`../${next.id}.html`}>
+          {hook && <p class="hook">{hook}</p>}
+          <button class="btn" type="button" data-read>{next.test ? "I'm ready for the test" : `Next: ${next.title}`}</button>
+          <p class="finish-note" role="status"></p>
+        </div>
 
+        <!-- Shown once a day, after the first lesson -->
         <div class="turn" data-turn hidden>
-          <p>{after ? "Lesson passed. The next one is open." : `You have finished ${course.name}. Show us what you built.`}</p>
-          {after ? <a class="btn" href={link(after)}>Next: {after.data.title}</a> : <a class="btn" href="../index.html#courses">Choose your next course</a>}
+          <p data-streak-says></p>
+          <a class="btn" href={`../${next.id}.html`}>{next.test ? "Take the session test" : `Next: ${next.title}`}</a>
         </div>
       </div>
     </article>

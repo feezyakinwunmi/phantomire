@@ -112,10 +112,9 @@ a { color: var(--violet); }
 .lesson { display: grid; }
 .side { background: var(--tint); }
 .side summary { padding: 11px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
-.side h2 { margin: 12px 16px 2px; font-size: 13px; letter-spacing: 0; color: var(--soft); }
-.side ol { margin: 0; padding: 0 16px 6px 40px; }
-.side li { padding-left: 4px; }
-.side li::marker { color: var(--soft); font-size: 14px; }
+.side h2 { margin: 14px 17px 3px; font-size: 13px; line-height: 1.3; letter-spacing: 0; color: var(--soft); }
+.side ul { margin: 0; padding: 0 8px 6px; list-style: none; }
+.side .is-test { font-weight: 650; }
 .side a { display: flex; justify-content: space-between; gap: 8px; line-height: 1.35; padding: 6px 9px; font-size: 14.5px; border-radius: 8px; color: var(--ink); text-decoration: none; }
 .side a:hover { background: #fff; }
 .side a[aria-current] { background: var(--violet); color: #fff; font-weight: 650; }
@@ -139,6 +138,7 @@ a { color: var(--violet); }
 .read blockquote p + p { margin-top: 8px; }
 .read li:has(> input) { margin-left: -20px; list-style: none; }
 .read table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+@media (max-width: 600px) { .body > table { display: block; overflow-x: auto; } }
 .read th, .read td { padding: 10px 12px 10px 0; border-bottom: 1px solid #ddd3ec; text-align: left; vertical-align: top; }
 
 /* Try-it box: code on one side, result on the other */
@@ -156,15 +156,17 @@ a { color: var(--violet); }
 .btn.second { background: transparent; color: var(--violet); }
 .btn.second:hover { background: #fff; }
 
-/* Challenge: a list that ticks itself while the student types */
-.challenge { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--ink); }
-.challenge h2, .quiz h2 { margin: 0 0 6px; font-size: 24px; }
+/* Practice task: closed until they want it. Its list ticks itself while they type */
+.challenge { margin-top: 34px; padding: 4px 16px; border: 2px solid #ddd0f0; border-radius: 12px; }
+.challenge summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
+.challenge summary small { margin-left: 6px; color: var(--soft); font-size: 14px; font-weight: 400; }
+.challenge[open] { padding-bottom: 18px; }
 .checks { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
 .checks li { position: relative; padding-left: 34px; }
 .checks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border: 2px solid #b9a9d3; border-radius: 6px; }
 .checks li.ok { color: var(--good); }
 .checks li.ok::before { content: "\2713"; border-color: var(--good); background: var(--good); color: #fff; font-size: 14px; font-weight: 800; line-height: 18px; text-align: center; }
-.challenge-note, .quiz-note { font-weight: 650; }
+.challenge-note { font-weight: 650; }
 
 /* Writing lessons: boxes for the student's own words */
 .write { display: grid; gap: 14px; margin: 16px 0 18px; }
@@ -185,21 +187,68 @@ a { color: var(--violet); }
 .sheet .letters td, .sheet .number { background: #efebf5; color: var(--soft); font-size: 12px; text-align: center !important; }
 .facts .quiet { margin-top: 6px; }
 
-/* Quiz */
-.quiz { margin-top: 36px; padding: 20px 16px; border-radius: 12px; background: var(--tint); }
-.quiz fieldset { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; border: 0; }
-.quiz legend { margin-bottom: 8px; padding: 0; font-weight: 650; }
-.quiz label { display: flex; gap: 10px; padding: 8px 12px; border: 2px solid #d5c7ec; border-radius: 10px; background: #fff; cursor: pointer; overflow-wrap: anywhere; }
-.quiz label:hover, .quiz label:has(:checked) { border-color: var(--violet); }
-.quiz input { flex: none; width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--violet); }
-.quiz .missed { padding-left: 14px; border-left: 4px solid var(--bad); }
-.quiz .right label:has(:checked) { border-color: var(--good); background: #e3f5ec; }
-.quiz .why { margin: 4px 0 0; }
-.quiz .btn { margin-top: 20px; }
+/* Questions: the session test and today's question */
+.ask h2 { margin: 16px 0 14px; font-size: 20px; line-height: 1.3; letter-spacing: -0.015em; outline: 0; }
+.ask-count { margin: 20px 0 8px; color: var(--soft); font-size: 14px; }
+.choices { display: grid; gap: 10px; }
+.choice { padding: 12px 16px; border: 2px solid #d5c7ec; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; line-height: 1.45; text-align: left; cursor: pointer; }
+.choice:hover:enabled { border-color: var(--violet); }
+.choice:disabled { color: var(--soft); cursor: default; }
+.choice.right { border-color: var(--good); background: #e3f5ec; color: var(--ink); }
+.choice.right::before { content: "\2713  "; color: var(--good); font-weight: 800; }
+.choice.wrong { border-color: var(--bad); background: #fdeeec; color: var(--ink); }
+.ask .why { margin: 14px 0; }
+.ask .btn { margin-top: 4px; }
+
+/* The end of a lesson */
+.finish { margin-top: 36px; padding-top: 22px; border-top: 1px solid #ddd3ec; }
+.finish .hook { margin: 0 0 14px; font-size: 17px; }
+.finish-note { min-height: 1.6em; margin: 8px 0 0; }
 
 .turn { margin-top: 24px; padding: 20px; border-radius: 12px; background: var(--violet); color: #fff; }
-.turn p { margin: 0 0 12px; font-size: 17px; font-weight: 650; }
-.turn .btn { background: #fff; border-color: #fff; color: var(--violet); }
+.turn h2 { margin: 0 0 4px; font-size: 21px; }
+.turn p { margin: 0 0 14px; }
+.turn [data-streak-says] { font-size: 17px; font-weight: 650; }
+.turn .btn { margin: 0 6px 6px 0; background: #fff; border-color: #fff; color: var(--violet); }
+.turn .btn.ghost { background: transparent; color: #fff; }
+
+/* Days in a row, in the header */
+.top nav .flame { display: flex; align-items: center; gap: 3px; padding: 6px 0; color: var(--soft); }
+.flame svg { fill: #b7abc8; }
+.flame.lit { color: var(--ink); }
+.flame.lit svg { fill: #c026d3; }
+
+/* Stories: pictures, chats and small boxes inside the lessons */
+.read figure { margin: 24px 0; }
+.read figure img { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--tint); }
+.read figcaption { margin-top: 8px; color: var(--soft); font-size: 14.5px; line-height: 1.45; }
+
+.chat { display: grid; gap: 7px; justify-items: start; max-width: 440px; margin: 22px 0; padding: 12px 14px 16px; border-radius: 14px; background: #ece5f7; font-size: 15px; line-height: 1.45; }
+.chat b { justify-self: stretch; margin-bottom: 4px; padding-bottom: 8px; border-bottom: 1px solid #d6c9ea; font-size: 14px; }
+.chat p { max-width: 88%; margin: 0; padding: 8px 12px; border-radius: 4px 14px 14px; background: #fff; overflow-wrap: anywhere; }
+.chat .me { justify-self: end; border-radius: 14px 4px 14px 14px; background: var(--violet); color: #fff; }
+.chat.call { background: #17131f; color: #fff; }
+.chat.call b { border-color: #3a3348; }
+.chat.call p { background: #2b2438; }
+.chat.call .me { background: #6b35b8; }
+.chat.mail p { max-width: 100%; border-radius: 6px; }
+
+.think { margin: 26px 0; padding: 0 16px; border-radius: 12px; border: 2px dashed #bfa9e0; }
+.think summary { padding: 14px 0; font-weight: 650; line-height: 1.45; cursor: pointer; list-style: none; }
+.think summary::-webkit-details-marker { display: none; }
+.think summary::after { content: "Tap to see"; display: block; margin-top: 4px; color: var(--violet); font-size: 14px; text-decoration: underline; }
+.think[open] summary::after { content: none; }
+.think p { margin: 0 0 16px; }
+
+.read .keep { margin: 28px 0; padding: 14px 18px; border-radius: 12px; background: var(--violet); color: #fff; }
+.keep b { display: block; margin-bottom: 2px; color: #dcc4fb; font-size: 14px; }
+
+/* Today's question, on the landing page and the profile */
+.daily > h2, .profile .daily > h2 { margin: 0; font-size: 19px; line-height: 1.2; }
+.daily > p { margin: 4px 0 0; color: var(--soft); }
+.daily .ask h2 { margin: 12px 0; font-size: 17px; line-height: 1.35; }
+.profile .daily { margin-top: 18px; padding: 18px 16px; border-radius: 14px; border: 2px solid #ddd0f0; }
+.longest { margin: 10px 0 0; color: var(--soft); font-size: 14.5px; }
 
 
 /* ---------- 6. Join ---------- */

@@ -8,7 +8,7 @@
  * open    true once the lessons are ready. False shows "Coming soon".
  * photo   describes the picture for people who cannot see it
  *
- * levels  the names of the levels, in order
+ * levels  the names of the sessions, in order
  */
 export const groups = [
   { id: "all", name: "All courses" },
@@ -85,7 +85,7 @@ export const courses = [
     group: "work",
     level: "No experience needed",
     photo: "A woman with a laptop in a server room",
-    levels: ["Protect yourself", "Spot the trick", "Protect a business", "The career"],
+    levels: ["What it is", "Lock your doors", "Spot the trick", "When trouble comes", "Could it be your job?"],
     open: true,
   },
 ];

@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import CourseCard from "../components/CourseCard.astro";
+import TodaysQuestion from "../components/TodaysQuestion.astro";
 import { courses, groups } from "../data/courses.js";
 import { getOutline } from "../data/outline.js";
 import { LIVE_CLASSES } from "../data/site.js";
@@ -35,8 +36,9 @@ const icons = [
 const questions = [
   ["Is it really free?", "Yes. Every lesson on this site is free, with no card and no trial. Only the live classes with a teacher are paid."],
   ["Why do I need an account?", "It saves your place, so you can stop on your phone and continue on a laptop. We also use your WhatsApp number to tell you about new courses and classes. You can ask us to stop at any time."],
-  ["What if I fail a quiz?", "Read the lesson again and try once more. There is no limit, but the next lesson stays closed until you pass."],
-  ["Do I need a laptop?", "No. You can read, practise and take the quizzes on your phone. A laptop helps when you start bigger projects."],
+  ["Is there a test?", "Only one small test at the end of each session, on what you just read. If you don't pass, read it again and try once more. There is no limit."],
+  ["I know nothing about this. Is it for me?", "Yes. Each course starts by explaining what the thing is, in plain words, with stories and pictures. You don't need to have heard of it before."],
+  ["Do I need a laptop?", "No. You can read, practise and take the tests on your phone. A laptop helps when you start bigger projects."],
   ["Will it finish my data?", "The lessons are mostly text, and the editor runs on the page. You use far less data than watching a video course."],
   ["Can AI not do all this for me?", "AI can write a page for you. You still need to tell it what you want, spot its mistakes and fix them. That is what you learn here."],
   ["Do I get a certificate?", "Not for the free lessons. You finish with a real project you can show people."],
@@ -76,7 +78,7 @@ const questions = [
         <span class="lead">You’ve saved enough tutorials.</span>
         <span class="big">Now make something.</span>
       </h1>
-      <p>Pick a skill, try it right on the page, then beat a small challenge to open the next lesson. It is free, and your phone is enough.</p>
+      <p>Pick a skill and read it like a story, from zero. A small test at the end of each session opens the next one. It is free, and your phone is enough.</p>
       <div class="actions">
         <a class="btn cta" href={`${list[0].first}.html`} data-resume>Start lesson one</a>
         <a class="btn ghost" href="#courses">See the courses</a>
@@ -93,6 +95,8 @@ const questions = [
     <ul class="carry-list"></ul>
   </section>
 
+  <TodaysQuestion />
+
   <!-- ============ COURSES ============ -->
   <section class="catalog" id="courses">
     <div class="catalog-head">
@@ -108,7 +112,7 @@ const questions = [
   <section class="tryout">
     <div class="tryout-copy">
       <h2>Go on, touch it</h2>
-      <p>This is a real editor. Change the name to yours and watch the page follow. Every lesson has one.</p>
+      <p>This is a real editor. Change the name to yours and watch the page follow. The coding lessons have many like it.</p>
       <a class="btn" href={`${list[0].first}.html`}>Try a full lesson</a>
     </div>
     <div class="stage" data-demo>

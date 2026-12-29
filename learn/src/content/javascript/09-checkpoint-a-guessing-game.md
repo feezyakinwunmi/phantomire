@@ -71,7 +71,7 @@ Every game has a brain that knows the rules, and a face you see. Today you write
 
 ## Order is everything
 
-Look at the list in the challenge. Which question must come first? If you check "too low" before "is this even a number", then `"abc"` gets a silly answer.
+Look at the list in your project below. Which question must come first? If you check "too low" before "is this even a number", then `"abc"` gets a silly answer.
 
 A good order: **refuse nonsense, check for the win, check for close, then low or high.**
 

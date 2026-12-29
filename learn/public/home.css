@@ -108,6 +108,9 @@
 .carry b { font-size: 16px; line-height: 1.2; }
 .carry small { color: var(--soft); font-size: 13.5px; line-height: 1.35; }
 .carry .bar { margin-top: 3px; }
+[data-page=home] .daily > h2 { font-size: 21px; }
+[data-page=home] .daily .ask h2 { margin: 12px 0; font-size: 17px; line-height: 1.35; }
+[data-page=home] .daily { max-width: 720px; margin: 28px var(--edge) 0; padding: 18px 16px; border-radius: 14px; border: 2px solid #ddd0f0; }
 .card .bar { margin-top: 8px; }
 .card-html .bar { max-width: 240px; background: #ffffff2e; }
 .card-html .bar i { background: #fff; }

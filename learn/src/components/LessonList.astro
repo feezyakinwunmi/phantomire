@@ -1,0 +1,39 @@
+---
+/**
+ * LESSON LIST: the menu beside every lesson and test, grouped by session.
+ * app.js adds the ticks and the word "Locked".
+ *
+ * here   the id of the page the student is on
+ */
+import { sessionsOf } from "../data/outline.js";
+
+const { course, here } = Astro.props;
+const sessions = await sessionsOf(course);
+const now = sessions.find((session) => session.steps.some((step) => step.id === here));
+---
+
+<details class="side" open>
+  <summary>{course.name}: session {now.number} of {sessions.length}</summary>
+  <div class="side-list">
+    {
+      sessions.map((session) => (
+        <>
+          <h2>Session {session.number}: {session.name}</h2>
+          <ul>
+            {session.steps.map((step) => (
+              <li>
+                <a
+                  href={`../${step.id}.html`}
+                  class:list={[{ "is-test": step.test }]}
+                  data-id={step.id}
+                  data-session={session.number}
+                  aria-current={step.id === here ? "page" : undefined}
+                >{step.test ? "Session test" : step.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))
+    }
+  </div>
+</details>

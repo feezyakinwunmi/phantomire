@@ -99,4 +99,4 @@ Two-step verification on your Google account, no active Community Guidelines str
 
 ## Is it worth it?
 
-8,000 hours sounds impossible until you break it down, which is your challenge today. One useful ten-minute video that people keep finding for two years does more than thirty that die in a day.
+8,000 hours sounds impossible until you break it down, and you can practise that below. One useful ten-minute video that people keep finding for two years does more than thirty that die in a day.

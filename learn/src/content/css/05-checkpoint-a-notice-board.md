@@ -97,7 +97,7 @@ Check the result after every step. When something breaks, you'll know it was the
 
 ## Warm up
 
-This one has three mistakes. Find them before you start the challenge.
+This one has three mistakes. Find them before you start your project.
 
 ```live
 <style>

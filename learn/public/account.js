@@ -108,7 +108,7 @@
       if (pass) await send("/auth/v1/logout?scope=local", { method: "POST", token: pass }).catch(() => {});
     },
 
-    /** The student and the lessons they have passed, or null if logged out. */
+    /** The student and the lessons and tests they have finished, or null if logged out. */
     async me() {
       const pass = await token();
       if (!pass) return null;
@@ -125,7 +125,8 @@
         wanted: student.interested_in,
         liveClass: Boolean(student.wants_live_class),
         since: student.created_at,
-        passed: progress.map((row) => row.lesson_id),
+        passed: progress.map((row) => row.lesson_id).filter((id) => !id.startsWith("daily/")), // lessons and session tests
+        daily: progress.map((row) => row.lesson_id).filter((id) => id.startsWith("daily/")),    // days they answered today's question
         days: progress.map((row) => row.passed_at),
       };
     },

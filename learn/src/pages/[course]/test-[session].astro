@@ -1,0 +1,66 @@
+---
+/**
+ * SESSION TEST: one page for every session of every course.
+ *
+ * It takes up to 10 questions from the lessons in the session, shows them
+ * one at a time and explains each answer. Eight out of ten is a pass.
+ * The work is done by startTest() in app.js.
+ */
+import Base from "../../layouts/Base.astro";
+import LessonList from "../../components/LessonList.astro";
+import { courses } from "../../data/courses.js";
+import { sessionsOf } from "../../data/outline.js";
+
+export async function getStaticPaths() {
+  const pages = await Promise.all(courses.filter((course) => course.open).map(async (course) => {
+    const sessions = await sessionsOf(course);
+
+    return sessions.map((session, i) => ({
+      params: { course: course.id, session: String(session.number) },
+      props: { course, session, after: sessions[i + 1] },
+    }));
+  }));
+
+  return pages.flat();
+}
+
+const { course, session, after } = Astro.props;
+const id = `${course.id}/test-${session.number}`;
+
+/** Every question in this session, with the lesson that answers it. */
+const pool = session.lessons.flatMap((lesson) =>
+  lesson.data.quiz.map((question) => ({ ...question, lesson: lesson.id, title: lesson.data.title })));
+
+const share = `https://wa.me/?text=${encodeURIComponent(`I just finished ${course.name} on Phantomire Learn. It’s free, and it starts from zero. Come and learn too: https://learn.phantomiretechnologies.com`)}`;
+---
+
+<Base title={`Session ${session.number} test | ${course.name} | Phantomire Learn`} description={`Test yourself on ${session.name}.`} root="../" page="lesson">
+  <div class="lesson" data-lesson={id}>
+    <LessonList course={course} here={id} />
+
+    <article class="read">
+      <h1>Session {session.number} test</h1>
+      <p class="intro">{after ? `Everything here comes from what you've just read. Pass, and session ${after.number} opens: ${after.name}.` : `The last one. Everything here comes from what you've just read.`}</p>
+
+      <div class="gate" data-gate>
+        <p>Checking your account...</p>
+        <noscript><p>Please turn on JavaScript to take the test.</p></noscript>
+      </div>
+
+      <div data-body hidden>
+        <div class="ask" data-test={JSON.stringify(pool)}></div>
+
+        <div class="turn" data-turn hidden>
+          <p data-streak-says hidden></p>
+          <h2>{after ? `Session ${after.number} is open` : `You've finished ${course.name}`}</h2>
+          <p>{after ? after.name : "You started from zero and got to the end. That deserves to be shared."}</p>
+          {after ? (
+            <a class="btn" href={`../${after.steps[0].id}.html`}>Start: {after.steps[0].title}</a>
+          ) : (
+            <><a class="btn" href={share}>Tell a friend on WhatsApp</a> <a class="btn ghost" href="../index.html#courses">Choose another course</a></>
+          )}
+        </div>
+      </div>
+    </article>
+  </div>
+</Base>

@@ -1,7 +1,7 @@
 /* =====================================================================
    PHANTOMIRE LEARN: everything interactive, in plain JavaScript.
-   1 Helpers      2 Home demo     3 Try-it boxes   4 Challenge
-   5 Quiz         6 Opening and passing a lesson
+   1 Helpers      2 Home demo     3 Try-it boxes   4 Practice tasks
+   5 Questions    6 Lessons, session tests and the streak
    7 Account page and header      8 Home page movement
    Accounts themselves are handled in account.js.
    ===================================================================== */
@@ -131,7 +131,7 @@
     });
   }
 
-  /* ---------- 4. Challenge ---------- */
+  /* ---------- 4. Practice tasks ---------- */
 
   /** Does the learner's code satisfy one check? The checks are written in each lesson file. */
   function satisfies(check, page, code) {
@@ -263,15 +263,15 @@
 
   /* ----- Marking ----- */
 
-  /** Marks the challenge while the learner types. Returns a function that says if it is done. */
-  function startChallenge(changed) {
+  /** Marks the practice task while the learner types. It is only for practice, so nothing is saved. */
+  function startChallenge() {
     const part = find("[data-challenge]");
+    if (!part) return;
     const areas = findAll("textarea, select", part);
     const note = find(".challenge-note", part);
     const checks = JSON.parse(part.dataset.challenge);
     const lines = findAll(".checks li", part);
     const writing = Boolean(find(".write", part));
-    let done = false;
     let turn = 0;
 
     if (writing) startWriting(part, areas);
@@ -295,14 +295,11 @@
 
       lines.forEach((line, i) => line.classList.toggle("ok", results[i]));
       const left = results.filter((ok) => !ok).length;
-      done = left === 0;
-      note.textContent = done ? "Challenge done." : `${left} of ${checks.length} still to do.`;
-      changed();
+      note.textContent = left ? `${left} of ${checks.length} still to do.` : "Well done. You got all of it.";
     };
 
     areas.forEach((area) => area.addEventListener("input", later(mark, 300)));
     mark();
-    return () => done;
   }
 
   /** Word counts, a copy button, and a draft kept on this device so nothing is lost. */
@@ -335,52 +332,128 @@
     });
   }
 
-  /* ---------- 5. Quiz ---------- */
+  /* ---------- 5. Questions ---------- */
 
-  const shuffle = (parent, items) => items.map((item) => [Math.random(), item]).sort((a, b) => a[0] - b[0]).forEach(([, item]) => parent.insertBefore(item, find(".why", parent)));
+  /** The same list in a new order. */
+  const mixed = (list) => list.map((item) => [Math.random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
 
-  /** All answers must be right. A failed try mixes the options again. */
-  function startQuiz(changed) {
-    const form = find("[data-quiz]");
-    const note = find(".quiz-note", form);
-    const questions = findAll("fieldset", form);
-    let done = false;
-    let attempts = 0;
+  /**
+   * Show questions one at a time inside `box`.
+   * Each answer is explained straight away, so a wrong answer still teaches something.
+   * When they are finished, `done` receives the questions that were missed.
+   */
+  function ask(box, questions, done, last = "See my result") {
+    const missed = [];
 
-    const mix = () => questions.forEach((question) => shuffle(question, findAll("label", question)));
-    mix();
+    const show = (at) => {
+      const question = questions[at];
+      const right = question.options[question.answer];
+      const why = make("p", { className: "why", hidden: true });
+      const onward = make("button", { className: "btn", type: "button", hidden: true, textContent: at + 1 < questions.length ? "Next question" : last });
+      why.setAttribute("role", "status");
 
-    form.addEventListener("change", (event) => event.target.closest("fieldset").classList.remove("missed"));
+      const choices = mixed(question.options).map((option) => {
+        const choice = make("button", { className: "choice", type: "button", textContent: option });
+        choice.addEventListener("click", () => {
+          const correct = option === right;
+          if (!correct) missed.push(question);
 
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (done) return;
-      attempts += 1;
+          choices.forEach((each) => {
+            each.disabled = true;
+            if (each.textContent === right) each.classList.add("right");
+          });
+          if (!correct) choice.classList.add("wrong");
 
-      const missed = questions.filter((question) => find("input:checked", question)?.value !== question.dataset.answer);
-      questions.forEach((question) => question.classList.toggle("missed", missed.includes(question)));
+          why.replaceChildren(make("b", { textContent: correct ? "Yes! " : "Not quite. " }), question.why);
+          why.hidden = false;
+          onward.hidden = false;
+          onward.focus({ preventScroll: true });
+          onward.scrollIntoView({ block: "nearest" });
+        });
+        return choice;
+      });
 
-      if (missed.length) {
-        note.textContent = `${questions.length - missed.length} of ${questions.length} right. Look at the marked ones, read that part again, then try once more.`;
-        missed.forEach((question) => { const picked = find("input:checked", question); if (picked) picked.checked = false; });
-        mix();
-        missed[0].scrollIntoView({ block: "center" });
-        return;
-      }
+      onward.addEventListener("click", () => (at + 1 < questions.length ? show(at + 1) : done(missed)));
 
-      done = true;
-      note.textContent = "All correct.";
-      questions.forEach((question) => { question.disabled = true; question.classList.add("right"); find(".why", question).hidden = false; });
-      find("button", form).hidden = true;
-      changed();
-    });
+      const title = make("h2", { textContent: question.q, tabIndex: -1 });
+      box.replaceChildren(
+        ...(questions.length > 1 ? [make("p", { className: "ask-count", textContent: `Question ${at + 1} of ${questions.length}` }), bar({ done: at, total: questions.length })] : []),
+        title,
+        make("div", { className: "choices" }, ...choices),
+        why,
+        onward,
+      );
+      if (at) { title.focus({ preventScroll: true }); box.scrollIntoView({ block: "nearest" }); }
+    };
 
-    return { done: () => done, attempts: () => Math.max(attempts, 1) };
+    show(0);
   }
 
-  /* ---------- 6. Opening and passing a lesson ---------- */
+  /* ---------- 6. Lessons, session tests and the streak ---------- */
 
   const button = (text, href) => Object.assign(document.createElement("a"), { className: "btn", textContent: text, href });
+
+  /* ----- The streak: days in a row with a lesson, a test or today's question ----- */
+
+  /** One name for a day in the student's own time, such as 2027-01-14. */
+  const dayName = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const daysAgo = (number) => { const date = new Date(); date.setDate(date.getDate() - number); return date; };
+  const daysOf = (me) => new Set(me.days.map((day) => dayName(new Date(day))));
+
+  /** Days studied in a row. Today does not break it until the day is over. */
+  function streakOf(days) {
+    let from = days.has(dayName(daysAgo(0))) ? 0 : 1;
+    let streak = 0;
+    while (days.has(dayName(daysAgo(from)))) { streak++; from++; }
+    return streak;
+  }
+
+  /** The longest run they have ever had. */
+  function longestOf(days) {
+    let longest = 0;
+    let run = 0;
+    let before = null;
+    [...days].sort().forEach((name) => {
+      const day = Date.parse(`${name}T12:00:00Z`);
+      run = before && day - before === 86_400_000 ? run + 1 : 1;
+      longest = Math.max(longest, run);
+      before = day;
+    });
+    return longest;
+  }
+
+  const inDays = (number) => (number === 1 ? "1 day" : `${number} days`);
+
+  /** The small flame in the header. It is grey until they have done something today. */
+  function drawStreak(me) {
+    const flame = find("[data-flame]");
+    const days = daysOf(me);
+    const streak = streakOf(days);
+    const today = days.has(dayName(new Date()));
+
+    flame.hidden = !streak;
+    flame.classList.toggle("lit", today);
+    find("b", flame).textContent = streak;
+    flame.setAttribute("aria-label", `${inDays(streak)} in a row. ${today ? "Today is done." : "Do one lesson today to keep it."}`);
+  }
+
+  /** Save a step. Returns the words to show if it was their first one today, or nothing. */
+  async function keepStep(me, id, attempts = 1) {
+    const firstToday = !daysOf(me).has(dayName(new Date()));
+    const isNew = !me.passed.includes(id);
+
+    await window.Account.pass(id, attempts);
+    if (!isNew) return "";
+    me.passed.push(id);
+    me.days.push(new Date().toISOString());
+    drawStreak(me);
+    if (!firstToday) return "";
+
+    const streak = streakOf(daysOf(me));
+    return streak === 1 ? "That's day one. Come back tomorrow and make it two." : `${streak} days in a row! Come back tomorrow and make it ${streak + 1}.`;
+  }
+
+  /* ----- Opening a lesson or a test ----- */
 
   async function startLesson() {
     const lesson = find("[data-lesson]");
@@ -388,8 +461,8 @@
 
     const id = lesson.dataset.lesson;
     const gate = find("[data-gate]");
-    const body = find("[data-body]");
     const links = findAll(".side a", lesson);
+    const here = links.find((link) => link.dataset.id === id);
 
     if (innerWidth < 900) find(".side", lesson).open = false;
 
@@ -413,54 +486,201 @@
       return say("Create a free account or log in to open this lesson.", button("Create free account", `${ROOT}join.html`), Object.assign(button("Log in", `${ROOT}join.html#login`), { className: "btn second" }));
     }
 
-    // A lesson is open when every lesson before it has been passed.
-    const order = links.map((link) => link.dataset.id);
-    const firstOpen = order.findIndex((each) => !me.passed.includes(each));
-    const reached = firstOpen === -1 ? order.length : firstOpen;
+    // A session is open when the test before it was passed. Students who got further
+    // before the tests existed keep everything they had already opened.
+    const passed = links.filter((link) => me.passed.includes(link.dataset.id));
+    const reached = Math.max(1, ...passed.map((link) => Number(link.dataset.session) + (link.dataset.id.includes("/test-") ? 1 : 0)));
+    const isOpen = (link) => Number(link.dataset.session) <= reached;
 
-    links.forEach((link, i) => {
-      link.classList.toggle("done", me.passed.includes(link.dataset.id));
-      link.classList.toggle("locked", i > reached);
+    links.forEach((link) => {
+      link.classList.toggle("done", passed.includes(link));
+      link.classList.toggle("locked", !isOpen(link));
     });
 
-    if (order.indexOf(id) > reached) {
-      return say("This lesson is still locked. Pass the ones before it first.", button(`Go to: ${links[reached].textContent.trim()}`, links[reached].getAttribute("href")));
+    if (!isOpen(here)) {
+      const test = links.find((link) => link.dataset.id.endsWith(`/test-${reached}`));
+      return say(`This is in session ${here.dataset.session}. Pass the session ${reached} test to open it.`, button("Go to the test", test.getAttribute("href")));
+    }
+
+    const isTest = here.classList.contains("is-test");
+    if (isTest && !me.passed.includes(id)) {
+      const unread = links.find((link) => link.dataset.session === here.dataset.session && link !== here && !me.passed.includes(link.dataset.id));
+      if (unread) return say("Finish reading this session first. Then the test will be easy.", button(`Read: ${unread.textContent.trim()}`, unread.getAttribute("href")));
     }
 
     gate.hidden = true;
-    body.hidden = false;
+    find("[data-body]").hidden = false;
     window.Account.open(id);
+
+    if (isTest) return startTest(me, id, here, links);
     startEditors();
+    startChallenge();
+    startFinish(me, id, here);
+    return undefined;
+  }
 
-    const turn = find("[data-turn]");
-    if (me.passed.includes(id)) turn.hidden = false;
+  /** The button at the end of a lesson saves it and moves on. */
+  function startFinish(me, id, here) {
+    const finish = find("[data-finish]");
+    const press = find("[data-read]", finish);
+    const note = find(".finish-note", finish);
 
-    let saving = false;
-    const changed = async () => {
-      if (!challengeDone || !challengeDone() || !quiz.done() || saving || !turn.hidden) return;
-      saving = true;
+    press.addEventListener("click", async () => {
+      if (me.passed.includes(id)) { location.href = finish.dataset.finish; return; }
+
+      press.disabled = true;
+      note.textContent = "Saving...";
       try {
-        await window.Account.pass(id, quiz.attempts());
+        const cheer = await keepStep(me, id);
+        here.classList.add("done");
+        if (!cheer) { location.href = finish.dataset.finish; return; }
+
+        const turn = find("[data-turn]");
+        find("[data-streak-says]", turn).textContent = cheer;
+        finish.hidden = true;
         turn.hidden = false;
         turn.scrollIntoView({ block: "center" });
-        links[order.indexOf(id)].classList.add("done");
-        links[order.indexOf(id) + 1]?.classList.remove("locked");
       } catch (problem) {
-        const again = Object.assign(document.createElement("button"), { className: "btn", type: "button", textContent: "Save again" });
-        again.addEventListener("click", changed);
-        find(".quiz-note").replaceChildren(`${problem.message} `, again);
-      } finally {
-        saving = false;
+        press.disabled = false;
+        note.textContent = problem.message;
       }
-      return undefined;
+    });
+  }
+
+  /* ----- The session test ----- */
+
+  const TEST_LENGTH = 10;
+  const PASS_MARK = 0.8;
+
+  /** One question from each lesson first, then others, until there are enough. */
+  function pickQuestions(pool) {
+    const all = mixed(pool);
+    const lessons = [...new Set(all.map((question) => question.lesson))];
+    const first = mixed(lessons.map((lesson) => all.find((question) => question.lesson === lesson)));
+    return mixed([...first, ...all.filter((question) => !first.includes(question))].slice(0, TEST_LENGTH));
+  }
+
+  function startTest(me, id, here, links) {
+    const box = find("[data-test]");
+    const turn = find("[data-turn]");
+    const pool = JSON.parse(box.dataset.test);
+    let attempts = 0;
+
+    const begin = () => {
+      turn.hidden = true;
+      const questions = pickQuestions(pool);
+      ask(box, questions, (missed) => finish(questions, missed));
     };
 
-    let challengeDone;
-    const quiz = startQuiz(() => {
-      if (!challengeDone()) find(".quiz-note").textContent = "All correct. Now finish the challenge above to open the next lesson.";
-      changed();
-    });
-    challengeDone = startChallenge(changed);
+    const finish = async (questions, missed) => {
+      attempts += 1;
+      const right = questions.length - missed.length;
+      const needed = Math.ceil(questions.length * PASS_MARK);
+      const again = make("button", { className: "btn", type: "button", textContent: "Try again" });
+      again.addEventListener("click", begin);
+
+      // The lessons that hold the answers they missed
+      const lessons = [...new Map(missed.map((question) => [question.lesson, question.title]))];
+      const reread = lessons.length
+        ? [make("p", { textContent: right >= needed ? "If you'd like to look at something again:" : "Read these once more, then try again:" }),
+           make("ul", {}, ...lessons.map(([lesson, title]) => make("li", {}, make("a", { href: `${ROOT}${lesson}.html`, textContent: title }))))]
+        : [];
+
+      if (right < needed) {
+        box.replaceChildren(make("h2", { textContent: `${right} of ${questions.length}. You're close.` }), make("p", { textContent: `You need ${needed} to open the next session. There's no limit, and nobody is counting.` }), ...reread, again);
+        box.scrollIntoView({ block: "center" });
+        return;
+      }
+
+      const note = make("p", { textContent: "Saving..." });
+      box.replaceChildren(make("h2", { textContent: right === questions.length ? `All ${right} right!` : `${right} of ${questions.length}. You passed!` }), ...reread, note);
+
+      const save = async () => {
+        try {
+          const cheer = await keepStep(me, id, attempts);
+          note.remove();
+          here.classList.add("done");
+          links.filter((link) => Number(link.dataset.session) === Number(here.dataset.session) + 1).forEach((link) => link.classList.remove("locked"));
+          const says = find("[data-streak-says]", turn);
+          says.textContent = cheer;
+          says.hidden = !cheer;
+          turn.hidden = false;
+          turn.scrollIntoView({ block: "center" });
+        } catch (problem) {
+          const retry = make("button", { className: "btn", type: "button", textContent: "Save again" });
+          retry.addEventListener("click", save);
+          note.replaceChildren(`${problem.message} `, retry);
+        }
+      };
+      await save();
+    };
+
+    if (!me.passed.includes(id)) return begin();
+
+    // Already passed: they can go on, or take it again for fun
+    const again = make("button", { className: "btn", type: "button", textContent: "Take it again" });
+    again.addEventListener("click", begin);
+    box.replaceChildren(make("p", { textContent: "You've passed this one already." }), again);
+    turn.hidden = false;
+    return undefined;
+  }
+
+  /* ----- Today's question: a small reason to come back, and it keeps the streak ----- */
+
+  async function startDaily(me) {
+    const part = find("[data-daily]");
+    if (!part) return;
+
+    const id = `daily/${dayName(new Date())}`;
+    const last = me.passed.filter((each) => !each.includes("/test-")).at(-1);
+    if (!last) return; // they have not read a lesson yet
+
+    const box = find(".ask", part);
+    const note = find("[data-daily-note]", part);
+    const days = daysOf(me);
+
+    /** What the streak looks like now. */
+    const tell = () => {
+      const streak = streakOf(daysOf(me));
+      note.textContent = `You've done something today. ${streak === 1 ? "That's day one. See you tomorrow?" : `That's ${streak} days in a row. See you tomorrow?`}`;
+    };
+
+    if (me.daily.includes(id)) {
+      tell();
+      part.hidden = false;
+      return;
+    }
+
+    const course = last.split("/")[0];
+    let questions;
+    try {
+      questions = (await (await fetch(`${ROOT}${course}/questions.json`)).json()).filter((question) => me.passed.includes(question.lesson));
+    } catch { return; } // no network: leave it out
+    if (!questions.length) return;
+
+    // The same question all day, and a different one tomorrow
+    const number = Math.floor(Date.parse(`${dayName(new Date())}T12:00:00Z`) / 86_400_000);
+    const streak = streakOf(days);
+    note.textContent = days.has(dayName(new Date())) ? "Do you still remember this one?"
+      : streak ? `No time for a lesson today? This is enough to keep your ${inDays(streak)}.`
+      : "One minute. It starts a new streak.";
+
+    ask(box, [questions[(number * 7) % questions.length]], async () => {
+      const press = find(".btn", box);
+      press.disabled = true;
+      try {
+        await window.Account.pass(id, 1);
+        me.daily.push(id);
+        me.days.push(new Date().toISOString());
+        drawStreak(me);
+        box.replaceChildren();
+        tell();
+      } catch (problem) {
+        press.disabled = false;
+        note.textContent = problem.message;
+      }
+    }, "Done for today");
+    part.hidden = false;
   }
 
   /* ---------- 7. Account page and header ---------- */
@@ -480,6 +700,8 @@
 
     link.textContent = me.name.split(" ")[0];
 
+    drawStreak(me);
+    startDaily(me);
     showProgress(me);
     if (page) showProfile(me);
   }
@@ -537,7 +759,7 @@
           make("b", { textContent: course.name }),
           make("small", { textContent: `Next: ${course.next[1]}` }),
           bar(course),
-          make("small", { textContent: `${course.percent}% done, ${course.done} of ${course.total} lessons` }))))));
+          make("small", { textContent: `${course.percent}% done` }))))));
     section.hidden = !open.length;
 
     const resume = find("[data-resume]");
@@ -553,22 +775,10 @@
 
   /* ----- The profile ----- */
 
-  /** One name for a day in the student's own time, such as 2027-1-14. */
-  const dayName = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-  const daysAgo = (number) => { const date = new Date(); date.setDate(date.getDate() - number); return date; };
-
-  /** Days studied in a row. Today does not break it until the day is over. */
-  function streakOf(days) {
-    let from = days.has(dayName(daysAgo(0))) ? 0 : 1;
-    let streak = 0;
-    while (days.has(dayName(daysAgo(from)))) { streak++; from++; }
-    return streak;
-  }
-
   function showProfile(me) {
     const page = find("[data-profile]");
     const courses = progressIn(JSON.parse(page.dataset.profile), me);
-    const days = new Set(me.days.map((day) => dayName(new Date(day))));
+    const days = daysOf(me);
 
     page.hidden = false;
     if (!me.known) return askDetails(page);
@@ -587,7 +797,7 @@
     if (next) {
       card.href = lessonLink(next.next);
       find("img", card).src = `${ROOT}img/${next.id}.webp`;
-      find("small", card).textContent = next.started ? `${next.name}, lesson ${next.done + 1} of ${next.total}` : `Start with ${next.name}`;
+      find("small", card).textContent = next.started ? `${next.name}, ${next.percent}% done` : `Start with ${next.name}`;
       find("b", card).textContent = next.next[1];
       find(".bar i", card).style.width = `${(next.done / next.total) * 100}%`;
       find("em", card).textContent = next.started ? "Continue" : "Start";
@@ -596,18 +806,21 @@
     }
 
     /* The three numbers */
-    const total = me.passed.length;
+    const total = me.passed.filter((id) => !id.includes("/test-")).length;
     const fill = (name, number, one, many) => { find(`[data-${name}]`).textContent = number; find(`[data-${name}-word]`).textContent = number === 1 ? one : many; };
-    fill("total", total, "lesson passed", "lessons passed");
+    fill("total", total, "lesson finished", "lessons finished");
     fill("streak", streakOf(days), "day in a row", "days in a row");
     fill("finished", courses.filter((course) => !course.next).length, "course done", "courses done");
+
+    const longest = longestOf(days);
+    find("[data-longest]").textContent = longest > streakOf(days) ? `Your longest streak is ${inDays(longest)}.` : "";
 
     /* This week, ending today */
     find("[data-week]").replaceChildren(...[6, 5, 4, 3, 2, 1, 0].map((ago) => {
       const date = daysAgo(ago);
       const count = me.days.filter((day) => dayName(new Date(day)) === dayName(date)).length;
       const label = date.toLocaleDateString("en-GB", { weekday: "long" });
-      return make("li", { className: count ? "studied" : "", title: `${label}: ${count === 1 ? "1 lesson" : `${count} lessons`}` },
+      return make("li", { className: count ? "studied" : "", title: `${label}: ${count === 1 ? "1 thing done" : `${count} things done`}` },
         make("b", { textContent: count || "" }),
         make("span", { textContent: ago ? label.slice(0, 3) : "Today" }));
     }));
@@ -627,7 +840,7 @@
     const studying = courses.filter((course) => course.done).map((course) => course.name);
     const link = "It’s free, and you can do it on your phone. Come and learn with me: https://learn.phantomiretechnologies.com";
     const message = total
-      ? `I’ve passed ${total === 1 ? "1 lesson" : `${total} lessons`} on Phantomire Learn (${studying.join(", ")}). ${link}`
+      ? `I’ve finished ${total === 1 ? "1 lesson" : `${total} lessons`} on Phantomire Learn (${studying.join(", ")}). ${link}`
       : `I just joined Phantomire Learn. ${link}`;
     find("[data-share]").href = `https://wa.me/?text=${encodeURIComponent(message)}`;
 

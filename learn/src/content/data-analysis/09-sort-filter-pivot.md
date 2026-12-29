@@ -118,7 +118,7 @@ The most powerful button in the whole program. *Insert, Pivot table.* Then you d
 | Yaba | ? | ? | ? |
 | **Total** | ? | ? | ? |
 
-That's today's challenge. Do it by hand once, and you'll always understand what the machine is doing.
+You can practise that below. Do it by hand once, and you'll always understand what the machine is doing.
 
 ## Sum or count?
 

@@ -7,8 +7,9 @@ import { glob } from "astro/loaders";
  * ---------------------------------------------------------------
  * Every lesson is one Markdown file:  src/content/<course>/<lesson>.md
  *
- * A student must pass the challenge AND get every quiz question right
- * before the next lesson opens.
+ * Students read the lessons of a session freely. The quiz questions of
+ * all its lessons become one test, and passing it opens the next session.
+ * See src/data/outline.js.
  *
  * This list checks each file, so a missing title or answer stops the
  * build with a clear message instead of breaking the page.
@@ -56,9 +57,12 @@ const lessons = defineCollection({
     title: z.string(),
     summary: z.string(),
     order: z.number(),
-    level: z.number(),
+    level: z.number(),                // which session it belongs to
     minutes: z.number(),
 
+    hook: z.string().optional(),      // one line at the end that makes them want the next lesson
+
+    // A small task for practice. Nobody has to do it.
     challenge: z.object({
       task: z.string(),
       start: z.string().optional(),     // code to begin with, or
@@ -70,8 +74,9 @@ const lessons = defineCollection({
         options: z.array(z.string()).optional(),   // shows a list to choose from instead
       })).optional(),
       checks: z.array(check).min(1),
-    }),
+    }).optional(),
 
+    // Used in the session test and in "Today's question"
     quiz: z.array(
       z.object({
         q: z.string(),

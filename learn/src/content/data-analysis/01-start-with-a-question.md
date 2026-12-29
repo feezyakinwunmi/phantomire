@@ -92,4 +92,4 @@ This course goes round that loop with everyday numbers.
 
 ## What you need
 
-A free spreadsheet: **Google Sheets** on any phone or laptop, or Excel. The formulas here work in both. You can do every challenge on this page, but copy the tables into a sheet when you see the button. Your fingers have to learn it too.
+A free spreadsheet: **Google Sheets** on any phone or laptop, or Excel. The formulas here work in both. You can practise on this page, but copy the tables into a sheet when you see the button. Your fingers have to learn it too.
