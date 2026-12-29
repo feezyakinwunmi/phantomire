@@ -1,20 +1,46 @@
 import type { NextConfig } from "next";
 
+/** Turn this on once the subdomain is connected in Vercel: /learn will then open it. */
+const LEARN_ON_SUBDOMAIN = false;
+const LEARN_URL = "https://learn.phantomiretechnologies.com";
+const LEARN_HOST = { type: "host" as const, value: "learn.phantomiretechnologies.com" };
+
 const nextConfig: NextConfig = {
   images: {
     // Ambassador photos uploaded from the admin panel live in Supabase Storage.
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],
   },
 
-  // Phantomire Learn lives in /learn and is built into public/learn (scripts/build-learn.mjs).
-  // Its links depend on the page's folder, so /learn itself must open the index page.
+  /*
+   * PHANTOMIRE LEARN
+   * Its source is in /learn and scripts/build-learn.mjs builds it into public/learn.
+   * It has two addresses:
+   *   learn.phantomiretechnologies.com   the app's own address
+   *   www.phantomiretechnologies.com/learn
+   * Links inside it depend on the page's folder, so /learn must open index.html.
+   */
   async redirects() {
+    if (LEARN_ON_SUBDOMAIN) {
+      return [
+        { source: "/learn", missing: [LEARN_HOST], destination: LEARN_URL, permanent: false },
+        { source: "/learn/:page*", missing: [LEARN_HOST], destination: `${LEARN_URL}/:page*`, permanent: false },
+      ];
+    }
     return [{ source: "/learn", destination: "/learn/index.html", permanent: false }];
   },
 
-  // Lets /learn/join open /learn/join.html
   async rewrites() {
-    return [{ source: "/learn/:page*", destination: "/learn/:page*.html" }];
+    return {
+      // On the subdomain, every address is a Learn page or file.
+      beforeFiles: [
+        { source: "/", has: [LEARN_HOST], destination: "/learn/index.html" },
+        { source: "/:page((?!learn/).+\\.[a-z0-9]+)", has: [LEARN_HOST], destination: "/learn/:page" },
+        { source: "/:page((?!learn/)[^.]+)", has: [LEARN_HOST], destination: "/learn/:page.html" },
+      ],
+      // Lets /learn/join open /learn/join.html
+      afterFiles: [{ source: "/learn/:page*", destination: "/learn/:page*.html" }],
+      fallback: [],
+    };
   },
 };
 

@@ -9,6 +9,7 @@ import {
   BrainCircuit,
   ChevronDown,
   Code2,
+  GraduationCap,
   Layers3,
   Menu,
   MessageCircle,
@@ -40,6 +41,9 @@ const FEATURED_COURSES: Sub[] = COURSES.slice(0, 6).map((c) => ({
   text: `${c.duration} · ${c.level}`,
   icon: c.icon,
 }));
+
+/** The free learning app. next.config.ts decides which address it opens. */
+const LEARN = "/learn";
 
 type NavItem = { href: string; label: string; menu?: "services" | "courses"; live?: boolean };
 
@@ -199,6 +203,18 @@ export default function Header() {
                           </Link>
                         ))}
                       </div>
+                      {item.menu === "courses" && (
+                        <a href={LEARN} className={`${h.panelLink} ${h.panelLearn}`} role="menuitem">
+                          <span className={h.panelIcon} aria-hidden>
+                            <GraduationCap size={18} />
+                          </span>
+                          <span>
+                            <span className={h.panelName}>Learn free online</span>
+                            <span className={h.panelText}>7 courses you can do on your phone, at your own pace</span>
+                          </span>
+                          <ArrowRight size={16} className={h.panelLearnGo} aria-hidden />
+                        </a>
+                      )}
                       <div className={h.panelFoot}>
                         {item.menu === "services" ? (
                           <p>
@@ -271,6 +287,11 @@ export default function Header() {
                   <div className={`${h.mSub} ${open ? h.mSubOpen : ""}`}>
                     <div className={h.mSubInner}>
                       <div className={h.mSubList}>
+                        {item.menu === "courses" && (
+                          <a href={LEARN} className={`${h.mSubLink} ${h.mSubLearn}`} tabIndex={open ? 0 : -1}>
+                            <GraduationCap size={16} aria-hidden /> Learn free online
+                          </a>
+                        )}
                         {items.map((s) => (
                           <Link key={s.label} href={s.href} className={h.mSubLink} onClick={closeAll} tabIndex={open ? 0 : -1}>
                             <s.icon size={16} aria-hidden /> {s.label}

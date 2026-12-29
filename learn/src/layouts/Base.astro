@@ -24,6 +24,9 @@ const address = new URL(Astro.url.pathname.replace(/(index)?\.html$|index$/, "")
     <meta property="og:type" content="website" />
     <link rel="canonical" href={address} />
     <link rel="icon" href={`${root}img/logo.png`} />
+    <link rel="manifest" href={`${root}app.webmanifest`} />
+    <link rel="apple-touch-icon" href={`${root}img/app-apple.png`} />
+    <meta name="apple-mobile-web-app-title" content="Learn" />
     <link rel="stylesheet" href={`${root}site.css`} />
     {page === "home" && <link rel="stylesheet" href="home.css" />}
   </head>
@@ -57,11 +60,33 @@ const address = new URL(Astro.url.pathname.replace(/(index)?\.html$|index$/, "")
         </nav>
         <a class="pill" href={`https://wa.me/${WHATSAPP}`}>Chat on WhatsApp</a>
       </div>
-      <p class="foot-end">Stuck on something? Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      <p class="foot-end">
+        <span>Stuck on something? Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a></span>
+        <button type="button" data-install hidden>Add to home screen</button>
+      </p>
     </footer>
+
+    <!-- Shown when the browser cannot install with one press. install.js picks the right steps. -->
+    <dialog class="how-to" data-install-steps aria-labelledby="steps-title">
+      <h2 id="steps-title">Add Learn to your home screen</h2>
+      <ol data-for="apple">
+        <li>Tap the <b>Share</b> button, the square with an arrow pointing up.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      </ol>
+      <ol data-for="android">
+        <li>Tap the <b>three dots</b> at the top of your browser.</li>
+        <li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>
+      </ol>
+      <ol data-for="inside">
+        <li>Open the menu here and choose <b>Open in browser</b>, Chrome or Safari.</li>
+        <li>Press <b>Add to home screen</b> again there.</li>
+      </ol>
+      <form method="dialog"><button class="btn">Got it</button></form>
+    </dialog>
 
     <script is:inline src={`${root}account.js`}></script>
     {page === "lesson" && <script is:inline src={`${root}runner.js`}></script>}
     <script is:inline src={`${root}app.js`}></script>
+    <script is:inline src={`${root}install.js`}></script>
   </body>
 </html>

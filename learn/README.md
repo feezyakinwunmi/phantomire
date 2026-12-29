@@ -59,3 +59,11 @@ The lesson locks run in the browser. That is fine for free lessons, but paid les
 ## Ambassador links
 
 `www.phantomiretechnologies.com/learn/join?ref=CODE` fills in the ambassador's code and saves it with the sign-up.
+
+## Home screen app
+
+Students can add Learn to their phone. `public/app.webmanifest` sets the name and icon, `public/install.js` runs the button, and `public/sw.js` keeps opened pages for bad network.
+
+## Address
+
+`LEARN_ON_SUBDOMAIN` in the main `next.config.ts` sends `/learn` to learn.phantomiretechnologies.com. When it is turned on, also change `site` in `astro.config.mjs` and the share link in `public/app.js`.
