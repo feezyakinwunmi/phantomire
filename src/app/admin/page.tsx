@@ -3,12 +3,13 @@
 import { supabase } from "../lib/supabase";
 import { useState, useEffect } from "react";
 import AmbassadorsAdmin from "./AmbassadorsAdmin";
+import LearnCodesAdmin from "./LearnCodesAdmin";
 
 export default function Admin() {
   const [user, setUser] = useState<any>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [tab, setTab] = useState<"courses" | "events" | "payments" | "buy_requests" | "training_requests" | "ambassadors" | "settings">("courses");
+  const [tab, setTab] = useState<"courses" | "events" | "payments" | "buy_requests" | "training_requests" | "ambassadors" | "learn_codes" | "settings">("courses");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -368,6 +369,7 @@ export default function Admin() {
           <button onClick={() => setTab("buy_requests")} className={`pb-4 text-xl font-bold border-b-4 ${tab === "buy_requests" ? "border-purple-900 text-purple-900" : "border-transparent text-gray-600"}`}>Buy Requests</button>
           <button onClick={() => setTab("training_requests")} className={`pb-4 text-xl font-bold border-b-4 ${tab === "training_requests" ? "border-purple-900 text-purple-900" : "border-transparent text-gray-600"}`}>Training Requests</button>
           <button onClick={() => setTab("ambassadors")} className={`pb-4 text-xl font-bold border-b-4 ${tab === "ambassadors" ? "border-purple-900 text-purple-900" : "border-transparent text-gray-600"}`}>Ambassadors</button>
+          <button onClick={() => setTab("learn_codes")} className={`pb-4 text-xl font-bold border-b-4 whitespace-nowrap ${tab === "learn_codes" ? "border-purple-900 text-purple-900" : "border-transparent text-gray-600"}`}>Learn Codes</button>
           <button onClick={() => setTab("settings")} className={`pb-4 text-xl font-bold border-b-4 ${tab === "settings" ? "border-purple-900 text-purple-900" : "border-transparent text-gray-600"}`}>Settings</button>
         </div>
 
@@ -606,6 +608,9 @@ export default function Admin() {
 
         {/* AMBASSADORS TAB */}
         {tab === "ambassadors" && <AmbassadorsAdmin showMessage={showMessage} />}
+
+        {/* LEARN CODES TAB: who joined Phantomire Learn with each code */}
+        {tab === "learn_codes" && <LearnCodesAdmin />}
 
         {/* SETTINGS TAB */}
         {tab === "settings" && (
