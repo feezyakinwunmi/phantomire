@@ -50,7 +50,7 @@ const TEAM = [
   },
   {
     name: "Stephen Bolaji",
-    role: "Co-founder & Brand Strategist",
+    role: "Brand Strategist",
     bio: "Helps businesses define their identity and communicate their value through creative thinking, market insight and strategic storytelling.",
     image: "/stephen.jpeg",
     position: "50% 30%",
