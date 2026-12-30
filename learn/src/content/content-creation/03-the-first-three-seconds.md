@@ -1,112 +1,155 @@
 ---
-title: The first three seconds
-summary: Nobody owes you their attention. Earn it quickly.
+title: Three seconds
+summary: Tobi timed his own thumb. He was giving each person less than three seconds, then throwing them away.
 order: 3
 level: 1
-minutes: 14
+minutes: 6
+hook: She has a beautiful first line. And then she talks for four minutes.
 challenge:
   task: Write three different hooks for the same video, then choose one.
   fields:
-  - label: What is the video about?
-    rows: 1
-    hint: Removing oil stains from clothes
-  - label: 'Hook 1: start with the problem'
-    rows: 1
-    hint: That palm oil stain is not permanent.
-  - label: 'Hook 2: start with the result'
-    rows: 1
-    hint: This shirt was ruined yesterday.
-  - label: 'Hook 3: start with a question or a surprise'
-    rows: 1
-  - label: Which one would stop you, and why?
-    rows: 2
+    - label: What is the video about?
+      rows: 1
+      hint: Removing oil stains from clothes
+    - label: 'Hook 1: start with the problem'
+      rows: 1
+      hint: That palm oil stain is not permanent.
+    - label: 'Hook 2: start with the result'
+      rows: 1
+      hint: This shirt was ruined yesterday.
+    - label: 'Hook 3: start with a question or a surprise'
+      rows: 1
+    - label: Which one would stop you, and why?
+      rows: 2
   checks:
-  - say: The topic is clear, in 3 words or more
-    field:
-    - 1
-    minWords: 3
-  - say: Hook 1 has 4 to 14 words
-    field:
-    - 2
-    minWords: 4
-    maxWords: 14
-  - say: Hook 2 has 4 to 14 words
-    field:
-    - 3
-    minWords: 4
-    maxWords: 14
-  - say: Hook 3 has 4 to 14 words
-    field:
-    - 4
-    minWords: 4
-    maxWords: 14
-  - say: No hook starts with a greeting
-    field:
-    - 2
-    - 3
-    - 4
-    absent: ^\s*(hi|hey|hello|welcome|good (morning|evening|afternoon)|so today|in this video|my name)\b
-  - say: All three are different
-    field:
-    - 2
-    - 3
-    - 4
-    different: true
-  - say: You explained your choice in 8 words or more
-    field:
-    - 5
-    minWords: 8
+    - say: The topic is clear, in 3 words or more
+      field:
+        - 1
+      minWords: 3
+    - say: Hook 1 has 4 to 14 words
+      field:
+        - 2
+      minWords: 4
+      maxWords: 14
+    - say: Hook 2 has 4 to 14 words
+      field:
+        - 3
+      minWords: 4
+      maxWords: 14
+    - say: Hook 3 has 4 to 14 words
+      field:
+        - 4
+      minWords: 4
+      maxWords: 14
+    - say: No hook starts with a greeting
+      field:
+        - 2
+        - 3
+        - 4
+      absent: ^\s*(hi|hey|hello|welcome|good (morning|evening|afternoon)|so today|in this video|my name)\b
+    - say: All three are different
+      field:
+        - 2
+        - 3
+        - 4
+      different: true
+    - say: You explained your choice in 8 words or more
+      field:
+        - 5
+      minWords: 8
 quiz:
-- q: Which opening is strongest?
-  options:
-  - Hey guys, welcome back to my channel
-  - This ₦500 trick saved my white shoes
-  - So today I want to talk about something
-  answer: 1
-  why: It starts inside the story, with something exact. The others make people wait.
-- q: What is wrong with a hook that lies?
-  options:
-  - Nothing, views are views
-  - People leave, and stop trusting you
-  - It is too short
-  answer: 1
-  why: If the video doesn't keep the promise, they learn to skip you.
-- q: Many people watch with the sound off at first. What should you do?
-  options:
-  - Shout
-  - Show something and put the main words on screen
-  - Nothing
-  answer: 1
-  why: The first picture and the first words on screen do half of the work.
-- q: What is the best time to say your name?
-  options:
-  - First
-  - After you've given them a reason to care
-  answer: 1
-  why: Your name means something once you've helped them.
+  - q: Which opening is strongest?
+    options:
+      - Hey guys, welcome back to my channel
+      - This ₦500 trick saved my white shoes
+      - So today I want to talk about something
+    answer: 1
+    why: It starts inside the story, with something exact. The others make people wait.
+  - q: What is wrong with a hook that lies?
+    options:
+      - Nothing, views are views
+      - People leave, and stop trusting you
+      - It is too short
+    answer: 1
+    why: If the video doesn't keep the promise, they learn to skip you.
+  - q: Many people watch with the sound off at first. What should you do?
+    options:
+      - Shout
+      - Show something and put the main words on screen
+      - Nothing
+    answer: 1
+    why: The first picture and the first words on screen do half of the work.
+  - q: What is the best time to say your name?
+    options:
+      - First
+      - After you've given them a reason to care
+    answer: 1
+    why: Your name means something once you've helped them.
 ---
-Watch yourself scroll for one minute. Notice how quickly your thumb decides. Your video gets the same treatment.
+"Give me your phone," said Zainab. "I want to watch you scroll."
 
-## What makes a thumb stop
+Tobi scrolled. She counted under her breath. *One, two*, gone. *One*, gone. *One, two, three, f*... he stopped. He watched that one to the end.
 
-| Type | Example |
+"Why did you stop?"
+
+"I don't know. She said, *'Your phone isn't slow. It's full.'* And I thought, wait, is mine full?"
+
+"And the one before?"
+
+"He was saying good morning."
+
+## You're a hawker in traffic
+
+Think of the boys who sell in the go-slow at Ojota. The light is red, and it'll be green soon. Does the boy come to your window and say, *"Good afternoon sir. My name is Sunday. In today's sale I'll be talking about..."*?
+
+No! He holds up a cold bottle, right in front of your face, with water running down the side. You were *already* thirsty.
+
+> **The first three seconds aren't for greeting. They're for giving people a reason to stay.**
+
+It's called a **hook**, like the thing that catches a fish.
+
+<figure><img src="../img/lessons/hook-thumb.svg" alt="A thumb about to scroll past a phone. On the screen it says: Your phone isn't slow. It's full" width="720" height="360"></figure>
+
+## Five kinds that work
+
+| | It sounds like |
 |---|---|
-| **The problem** | "Your phone isn't slow. It's full." |
-| **The result first** | "I made this chair from two pallets." |
-| **A clear surprise** | "I stopped posting every day and got more orders." |
-| **A question they already have** | "Why does your jollof always burn?" |
-| **In the middle of action** | *You're already pouring, cutting or running* |
+| **The problem** | "Your akara is hard because of the water." |
+| **The end first** | "I made this chair from two broken pallets." |
+| **The surprise** | "I stopped posting every day, and I got more orders." |
+| **The question in their head** | "Why does your jollof always burn?" |
+| **The middle of the action** | *You're already pouring, cutting, running* |
 
-## Three rules
+That last one doesn't even need words.
 
-1. **Be exact.** "I made ₦38,000 in one weekend" beats "I made money". Only say it if it's true.
-2. **Remove the warm-up.** Delete "Hey guys", your name and "In this video". Most videos improve when you cut the first sentence.
-3. **Keep the promise.** If you open with a ruined shirt, show the clean shirt.
+Why is *"This ₦500 trick saved my white shoes"* so good? Because it's **exact**. There's a number in it, and a thing, and a small story. *"How to clean shoes"* is the same video, asleep.
 
-## The first picture
+## Where do I say my name?
 
-People see before they hear. Start with the thing itself: the stain, the empty pot, your shocked face. Not a logo. Not a black screen.
+After you've given them a reason to care. In the middle, or at the end, or never. It's written on the page already.
 
-## Practise like this
+Try this on your last video: **delete the first sentence.** The "Hey guys", the "So basically", all of it. Nine times out of ten, the video becomes better, and you didn't film anything.
 
-Write ten hooks for one video. The first three will be what everybody writes. The good ones usually come after number six.
+## They're watching in silence
+
+She's in a lecture. He's on the toilet. The baby is sleeping. Very often, **the sound is off** at the beginning.
+
+So people see you before they hear you. What's the first *picture*? Let it be the burnt pot. The stain. Your mother's shocked face. Not your logo, and never a black screen. And put your main words **on the screen**, so that somebody can read what they can't hear.
+
+## Don't lie to the fish
+
+*"I NEARLY DIED IN THIS KITCHEN!"* And it was a small cut on the finger.
+
+They'll stop. They'll watch. Then they'll feel foolish, and they'll never stop for you again. You've bought one view, and paid for it with a person.
+
+A hook is a **promise**. If you show me a ruined shirt, I must see a clean shirt before you leave.
+
+## Write ten
+
+Zainab wrote ten hooks for one video. The first three were bad. They were the ones that anybody would write. Number seven made her laugh. That's the one she used.
+
+It's always like that. The good ones are hiding behind the bad ones, and you have to clear them out first.
+
+<details class="think"><summary>Make this one better: "In this video I'll be showing you how to save money on transport."</summary><p>Maybe: "I spend ₦4,000 less every week, and I still get to school before you." Or just a picture of two buses, with "One of these is ₦300 cheaper." There's no single right answer. But did you notice how much more you want to see the second one? (Only say the number if it's true.)</p></details>
+
+<p class="keep"><b>Keep this one</b> Don't greet, show the cold bottle. Be exact. And keep the promise that you made.</p>
