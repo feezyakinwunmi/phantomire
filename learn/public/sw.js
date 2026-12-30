@@ -6,7 +6,7 @@
    or when the network takes longer than 4 seconds.
    Student accounts and progress are never saved here.
    ===================================================================== */
-const STORE = "learn-11"; // change the number to clear what phones have saved
+const STORE = "learn-12"; // change the number to clear what phones have saved
 const START = ["offline.html", "index.html", "join.html", "site.css", "home.css", "app.js", "account.js", "runner.js", "install.js", "img/logo.png"];
 const PATIENCE = 4000;
 
