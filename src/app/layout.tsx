@@ -7,6 +7,7 @@ import "./globals.css";
 import Header from "./components/Header"; // Your existing Header
 import Footer from "./components/Footer"; // New Footer we'll create
 import LaunchPopup from "./components/event/LaunchPopup";
+import PublicOnly from "./components/PublicOnly";
 import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -66,15 +67,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </noscript>
         {/* End Google Tag Manager */}
 
-        <Header />        
+        <PublicOnly>
+          <Header />
+        </PublicOnly>
 
         {children}
         <Script
           src="https://js.paystack.co/v2/inline.js"
           strategy="lazyOnload"   // Loads after page is interactive
         />
-        <Footer />
-        <LaunchPopup />
+        <PublicOnly>
+          <Footer />
+          <LaunchPopup />
+        </PublicOnly>
       </body>
     </html>
   );

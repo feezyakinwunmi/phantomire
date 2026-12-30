@@ -22,7 +22,10 @@ export type LearnStudent = {
   created_at: string;
   full_name: string;
   whatsapp: string;
+  email: string;
   campus: string | null;
+  interested_in: string | null;
+  wants_live_class: boolean;
   ambassador_code: string | null;
   learn_progress: { passed_at: string }[];
 };
@@ -59,6 +62,10 @@ export const dayOf = (moment: string) => lagosDay.format(new Date(moment));
 export const tidyCode = (code: string | null) =>
   (code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
+/** The different days a student learnt something. A Set keeps each day once. */
+export const daysOf = (student: LearnStudent) =>
+  new Set(student.learn_progress.map((step) => dayOf(step.passed_at)));
+
 /**
  * Makes the table.
  * from and to are days such as "2027-01-05". Leave one empty for no limit.
@@ -75,8 +82,7 @@ export function countCodes(students: LearnStudent[], from = "", to = ""): CodeRo
     if (from && joined < from) continue;
     if (to && joined > to) continue;
 
-    // A Set keeps each day once, however many lessons were done on it
-    const days = new Set(student.learn_progress.map((step) => dayOf(step.passed_at))).size;
+    const days = daysOf(student).size;
     const cameBack = days >= DAYS_NEEDED;
 
     const row = rows.get(code) ?? { code, joined: 0, cameBack: 0, students: [] };
