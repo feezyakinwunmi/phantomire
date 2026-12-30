@@ -4,7 +4,7 @@ summary: '"I felt like I was on a boat," said her mother. She''d had to lie down
 order: 7
 level: 2
 minutes: 5
-hook: It's bright, it's steady, and nobody can hear a word she's saying.
+hook: It's steady now. But every shot is standing still like a passport photo. Can she move without shaking?
 challenge:
   task: 'Film the same ten seconds three ways: wide, middle and close. Then write about it.'
   fields:
@@ -89,7 +89,7 @@ You don't have to buy anything.
 - **Two hands.** Elbows pressed against your body, like somebody holding a hot cup.
 - **Lean on something.** A wall, a tree, a car. (Not a stranger's car.)
 - **Rest it.** On books. On a tin of milk. Inside a shoe! Zainab's whole second month was filmed from inside her brother's left sneaker.
-- And the best way to move? **Don't.** Stay still, and let the thing in front of you move.
+- And for now, **don't walk.** Stay still, and let the thing in front of you move. (How to move properly is the next lesson. Learn to stand first.)
 
 <figure><img src="../img/lessons/shoe-tripod.svg" alt="A phone standing up inside a sneaker, next to one resting on a stack of books and a tin" width="720" height="320"></figure>
 

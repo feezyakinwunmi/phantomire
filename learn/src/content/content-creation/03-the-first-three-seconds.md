@@ -144,6 +144,18 @@ They'll stop. They'll watch. Then they'll feel foolish, and they'll never stop f
 
 A hook is a **promise**. If you show me a ruined shirt, I must see a clean shirt before you leave.
 
+## Five to steal
+
+If your head is empty, fill in the gaps:
+
+- *"Stop ______ if you want ______."*
+- *"I tried ______ for 7 days. Day 3 was ______."*
+- *"Nobody told me that ______."*
+- *"This is ₦______. This is ₦______. Can you tell?"*
+- *"Wait for the ______."* (And then show it. You promised!)
+
+And here's a trick for when you edit: find the **best two seconds** of the whole video, copy them, and put them at the very beginning. The bite. The laugh. The finished dress turning round. *Then* start the story.
+
 ## Write ten
 
 Zainab wrote ten hooks for one video. The first three were bad. They were the ones that anybody would write. Number seven made her laugh. That's the one she used.

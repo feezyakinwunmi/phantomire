@@ -4,7 +4,7 @@ summary: Nine minutes of film. Thirty seconds of video. Where do the other eight
 order: 11
 level: 3
 minutes: 6
-hook: She plays it with the sound off, on purpose. She can't understand her own video.
+hook: She knows what to take out. But which button does she press?
 challenge:
   task: Edit your video in any free app. Then answer.
   fields:

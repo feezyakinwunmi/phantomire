@@ -4,7 +4,7 @@ summary: Seven days, one phone, and real people watching.
 order: 17
 level: 4
 minutes: 14
-hook: ''
+hook: One more small thing, for dessert. How do people make the words jump?
 challenge:
   task: Plan your week, post at least one video, and show your work.
   fields:
